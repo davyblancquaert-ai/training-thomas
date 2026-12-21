@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trainingen Thomas</title>
+<meta name="claude:search" content="Trainingsapp voor een jonge wielrenner: het winterschema per dag met wattzones en hartslag, krachtoefeningen met bewegende figuren, een logboek om na elke training gegevens in te vullen of een Garmin-rit in te lezen, en grafieken van het conditieverloop. Fietstrainingen kunnen als workoutbestand voor een fietscomputer gedownload worden. Lijkt op een eenvoudige TrainingPeaks of intervals.icu op de telefoon.">
+<meta name="theme-color" content="#1641c8">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Training">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1320);--bg2:light-dark(#f2f4f8,#181d2c);--ink:light-dark(#141821,#eef1f7);--ink2:light-dark(#5a6272,#a2aabb);
+--line:light-dark(#dde2ea,#2a3144);--brand:light-dark(#1641c8,#3b63e6);--brandInk:#fff;--acc:light-dark(#e8452c,#ff6a4f);
+--ok:light-dark(#0f7a3a,#3ccf74);--warn:light-dark(#a35a00,#f0a53a);--bad:light-dark(#c2261b,#ff6b5e);
+--z1:light-dark(#cfdcf7,#2b3657);--z2:light-dark(#9db8ef,#36508f);--z3:light-dark(#6f95e6,#4568c4);--z4:light-dark(#4a74d8,#5a80e0);--z5:light-dark(#2d55c2,#7a9bf0);--z6:light-dark(#1b3a96,#a2bbf7);--z7:light-dark(#0d2163,#cddbff);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,8vw,46px)}h2{font-size:28px;margin:28px 0 10px}h3{font-size:22px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--brand);color:var(--brandInk);padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
+.top .row{display:flex;align-items:center;gap:10px;justify-content:space-between;max-width:900px;margin:auto}
+.top small{opacity:.85;font-size:14px}
+.sync{font-size:12px;opacity:.85;text-align:right;max-width:7.5em}
+main{max-width:900px;margin:auto;padding:0 max(16px,env(safe-area-inset-left))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;color:var(--ink2);text-decoration:none;font-size:12px;font-weight:600;min-height:56px}
+nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current]{color:var(--brand)}
+.datebar{display:flex;align-items:center;gap:8px;margin:16px 0 8px}
+.datebar h1{flex:1;text-align:center;font-size:30px}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:22px}
+.btn{min-height:44px;border-radius:12px;border:0;background:var(--brand);color:#fff;padding:10px 16px;font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.alt{background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+.btn.acc{background:var(--acc)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.card{background:var(--bg2);border-radius:18px;padding:16px;margin:12px 0;border:1px solid var(--line)}
+.card.kern{border-left:6px solid var(--brand)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin-right:6px}
+.tag.k{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tag.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.muted{color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.25;background:var(--bg);border:1px solid var(--line)}
+.chip b{font-family:"Barlow Condensed";font-size:18px;margin-right:4px}
+.prof{display:flex;align-items:flex-end;height:74px;gap:1px;margin:12px 0 4px;border-bottom:2px solid var(--line)}
+.prof i{display:block;border-radius:3px 3px 0 0;min-width:2px}
+.profx{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.steps{font-size:14px;margin:8px 0 0;padding:0;list-style:none;columns:2 260px}
+.steps li{break-inside:avoid;padding:2px 0}
+.steps li span{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.alert{border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:500}
+.alert.warn{background:color-mix(in srgb,var(--warn) 16%,var(--bg));border:1px solid var(--warn)}
+.alert.ok{background:color-mix(in srgb,var(--ok) 14%,var(--bg));border:1px solid var(--ok)}
+.alert.info{background:color-mix(in srgb,var(--brand) 10%,var(--bg));border:1px solid var(--brand)}
+.week{margin:10px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.week summary{list-style:none;padding:12px 14px;display:flex;gap:10px;align-items:center;cursor:pointer;background:var(--bg2)}
+.week summary::-webkit-details-marker{display:none}
+.week summary b{font-family:"Barlow Condensed";font-size:22px}
+.week .bar{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.week .bar i{display:block;height:100%;background:var(--ok)}
+.dayrow{display:grid;grid-template-columns:52px minmax(0,1fr) 40px;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:center;text-decoration:none;color:inherit}
+.dayrow .d{font-weight:600;line-height:1.1}.dayrow .d small{display:block;font-weight:400;color:var(--ink2);font-size:13px}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:16px;color:#fff}
+.ck.on{background:var(--ok);border-color:var(--ok)}
+.ck.miss{border-color:var(--bad)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.seg button{min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);padding:6px 14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.ex{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column}
+.ex svg.fig{width:100%;height:auto;aspect-ratio:200/176;background:var(--bg);border-radius:12px}
+.ex h3{margin:10px 0 2px}
+.ex .sets{font-weight:600;color:var(--brand)}
+.ex ol{padding-left:20px;margin:8px 0;font-size:15px}
+.ex .fout{font-size:14px;color:var(--ink2);border-top:1px solid var(--line);padding-top:8px;margin-top:auto}
+.fig .near{stroke:var(--ink)}.fig .far{stroke:color-mix(in srgb,var(--ink) 35%,var(--bg))}
+.fig .head{fill:var(--ink)}.fig .gnd{stroke:var(--line)}.fig .prop{fill:color-mix(in srgb,var(--brand) 25%,var(--bg));stroke:var(--brand)}
+.fig .wt{fill:var(--acc)}.fig .band{stroke:var(--acc)}
+.list{width:100%;border-collapse:collapse;font-size:14px}
+.list th,.list td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.list th{font-weight:600;color:var(--ink2)}
+.list td.n,.list th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
+.tile{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px}
+.tile .v{font-family:"Barlow Condensed";font-size:36px;font-weight:700;line-height:1}
+.tile .l{font-size:14px;color:var(--ink2)}
+.chart{position:relative;margin:4px 0 8px}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart .tt{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 8px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2}
+.axis text{fill:var(--ink2);font-size:12px}.axis line{stroke:var(--line)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.insights{padding:0;list-style:none}
+.insights li{padding:10px 0;border-bottom:1px solid var(--line)}
+dialog{border:0;padding:0;width:min(100%,640px);max-height:92vh;border-radius:20px 20px 0 0;margin:auto auto 0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog form{padding:16px max(16px,env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom))}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:var(--bg);padding:14px 16px;border-bottom:1px solid var(--line);z-index:2}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--ink2)}
+label.f input,label.f select,label.f textarea{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg2);font-weight:400;color:var(--ink)}
+label.f textarea{min-height:80px}
+.rpe{display:flex;gap:10px;align-items:center}
+.rpe input{flex:1;accent-color:var(--brand)}
+.rpe output{font-family:"Barlow Condensed";font-size:28px;width:2.5em;text-align:center}
+.fs{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.fs legend{font-weight:600;padding:0 6px}
+.msg{font-size:14px;margin-top:6px}
+.empty{padding:24px;text-align:center;color:var(--ink2)}
+.ztab td input{width:5em;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg2);font-size:16px}
+.zsw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+@media(max-width:600px){.list{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><img src="logo.svg" alt="" width="48" height="48" style="border-radius:12px;flex:none;box-shadow:0 0 0 2px rgb(255 255 255/.35)"><div style="flex:1"><small>Winter 2026-2027</small><h1>Trainingen Thomas</h1></div><div class="sync" id="sync">Laden…</div></div></header>
+<main id="view"></main>
+<nav class="tabs" id="tabs">
+<a href="#vandaag" data-v="vandaag"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Vandaag</a>
+<a href="#schema" data-v="schema"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Schema</a>
+<a href="#kracht" data-v="kracht"><svg viewBox="0 0 24 24"><path d="M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"/></svg>Kracht</a>
+<a href="#logboek" data-v="logboek"><svg viewBox="0 0 24 24"><path d="M6 3h10l4 4v14H6z"/><path d="M9 12h8M9 16h8M9 8h4"/></svg>Logboek</a>
+<a href="#analyse" data-v="analyse"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Analyse</a>
+</nav>
+<dialog id="dlg"></dialog>
+<input type="file" id="bkIn" accept=".json,application/json" hidden>
+<input type="file" id="fitIn" accept=".fit,.FIT,application/octet-stream" hidden>
+
+<script>
+{
+/* ============ basisgegevens ============ */
+const START='2026-12-21';
+const DAYS=['ma','di','wo','do','vr','za','zo'];
+const DAYN={ma:'Maandag',di:'Dinsdag',wo:'Woensdag',do:'Donderdag',vr:'Vrijdag',za:'Zaterdag',zo:'Zondag'};
+const MON=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const DEFZ=[
+ {z:'Z1',n:'Herstel',lo:60,hi:93,hl:0,hh:145,rpe:'7-9'},
+ {z:'Z2',n:'Lange rustige duur',lo:94,hi:120,hl:146,hh:160,rpe:'10-12'},
+ {z:'Z3',n:'Extensieve duur',lo:121,hi:140,hl:161,hh:168,rpe:'12-13'},
+ {z:'Z4',n:'Intensieve duur',lo:141,hi:160,hl:169,hh:178,rpe:'14-15'},
+ {z:'Z5',n:'Drempel',lo:161,hi:180,hl:179,hh:188,rpe:'15-17'},
+ {z:'Z6',n:'VO2max',lo:181,hi:237,hl:189,hh:194,rpe:'17-19'},
+ {z:'Z7',n:'Intensief interval',lo:238,hi:497,hl:195,hh:0,rpe:'19-20'},
+ {z:'Z8',n:'Sprint',lo:498,hi:0,hl:0,hh:0,rpe:'max'}];
+const NOV={date:'2026-11-14',kg:49.7,aet:134,ant:169,max:210,stages:[[60,132,1.8,84],[90,148,1.4,90],[120,156,1.5,90],[150,176,2.5,86],[180,187,5.9,85],[210,196,10.4,78]]};
+
+/* stappen: d = seconden, t = zone ('Z2', 'Z1-Z2', 'open') of [laag,hoog] watt, n = naam, k = 0 actief 1 rust 2 inrijden 3 uitrijden */
+const st=(min,t,n,k=0)=>({d:Math.round(min*60),t,n,k});
+const wu=(m=15)=>st(m,'Z1-Z2','Inrijden',2), cd=(m=10)=>st(m,'Z1','Uitrijden',3), rz=(m,n='Herstel')=>st(m,'Z1',n,1);
+const sp=(s=10,n='Sprint')=>({d:s,t:'open',n,k:0});
+const rep=(n,arr)=>Array.from({length:n},(_,i)=>arr.map(s=>s.k===0?{...s,n:s.n+' '+(i+1)+'/'+n}:{...s})).flat();
+const sprints=(n,s,rest=3)=>rep(n,[sp(s),rz(rest)]);
+
+/* [dag, soort, kern, titel, omschrijving, stappen | programma] */
+const WEEKS=[
+ {w:1,blok:'Basis',focus:'Z2-volume, cadans, kracht opstarten (kerstvakantie)',vol:'6 u',s:[
+  ['di','fiets',1,'Rollen: Z2 met hoge cadans','75 min rollen Z2 (100-120 W), met 3 x 5 min hoge cadans 100-105 rpm, 2 min normaal ertussen.',[wu(),st(10,[100,120],'Z2'),...rep(3,[st(5,[100,120],'Cadans 100-105 rpm'),st(2,[100,120],'Normale cadans',1)]),st(19,[100,120],'Z2'),cd()]],
+  ['wo','kracht',0,'Kracht A','Krachtprogramma A in de fitness.','A'],
+  ['do','fiets',0,'Duurrit buiten','90 min buiten Z2.',[st(90,'Z2','Duur Z2')]],
+  ['za','fiets',1,'Lange duurrit','2 u Z2, met 2 x 10 min Z3 (125-140 W).',[st(30,'Z2','Duur Z2'),st(10,[125,140],'Z3 blok 1/2'),st(20,'Z2','Duur Z2',1),st(10,[125,140],'Z3 blok 2/2'),st(50,'Z2','Duur Z2',1)]],
+  ['zo','fiets',1,'Duurrit met sprints','1 u 30 Z2, op het einde 6 x 8 s sprint.',[st(70,'Z2','Duur Z2'),...sprints(6,8),st(1.2,'Z1','Uitrijden',3)]]]},
+ {w:2,blok:'Basis',focus:'Langere Z2-ritten, eerste Z3-blokken',vol:'7 u',s:[
+  ['di','fiets',1,'Rollen: Z3-blokken','75 min rollen, 3 x 10 min Z3 (125-140 W), 5 min Z1 ertussen.',[wu(),...rep(3,[st(10,[125,140],'Z3'),rz(5)]),st(5,'Z2','Z2'),cd()]],
+  ['wo','kracht',0,'Kracht A','Krachtprogramma A.','A'],
+  ['do','fiets',0,'Duurrit buiten','1 u 45 buiten Z2.',[st(105,'Z2','Duur Z2')]],
+  ['vr','kracht',0,'Kracht A (extra)','Extra krachtsessie in de vakantie.','A'],
+  ['za','fiets',1,'Lange duurrit','2 u 30 Z2, met 3 x 10 min Z3.',[st(30,'Z2','Duur Z2'),st(10,'Z3','Z3 blok 1/3'),st(20,'Z2','Duur Z2',1),st(10,'Z3','Z3 blok 2/3'),st(20,'Z2','Duur Z2',1),st(10,'Z3','Z3 blok 3/3'),st(50,'Z2','Duur Z2',1)]],
+  ['zo','fiets',1,'Duurrit met sprints','1 u 45 Z2, op het einde 6 x 8 s sprint.',[st(85,'Z2','Duur Z2'),...sprints(6,8),st(1.2,'Z1','Uitrijden',3)]]]},
+ {w:3,blok:'Basis',focus:'Z3-blokken verlengen, korte sprints',vol:'7 u',s:[
+  ['ma','kracht',0,'Kracht A','Krachtprogramma A.','A'],
+  ['wo','fiets',1,'Z3-blokken en sprints','75 min, 3 x 12 min Z3, daarna 6 x 10 s sprint.',[wu(),...rep(3,[st(12,'Z3','Z3'),rz(3)]),...sprints(6,10,2.5),cd(5)]],
+  ['do','fiets',0,'Rollen: techniek','60 min rollen Z2, met 4 x 1 min eenbenig trappen per been en 3 x 3 min op 105 rpm.',[wu(10),...rep(4,[st(1,'Z2','Eenbenig links'),st(1,'Z2','Eenbenig rechts'),st(1,'Z2','Beide benen',1)]),st(5,'Z2','Z2',1),...rep(3,[st(3,'Z2','105 rpm'),st(2,'Z2','Normale cadans',1)]),st(8,'Z2','Z2',1),cd()]],
+  ['vr','core',0,'Core','15 min core thuis.','core'],
+  ['za','fiets',1,'Lange duurrit','2 u 30 Z2, met 2 x 15 min Z3.',[st(40,'Z2','Duur Z2'),st(15,'Z3','Z3 blok 1/2'),st(20,'Z2','Duur Z2',1),st(15,'Z3','Z3 blok 2/2'),st(60,'Z2','Duur Z2',1)]],
+  ['zo','fiets',1,'Duurrit','2 u Z2, mag in groep.',[st(120,'Z2','Duur Z2')]]]},
+ {w:4,blok:'Herstel',focus:'Minder volume, lactaatcontrole Z2',vol:'4,5 u',s:[
+  ['ma','kracht',0,'Kracht A (lichter)','Kracht A, 1 reeks minder per oefening.','A-'],
+  ['wo','fiets',1,'Lactaatcontrole 125 W','60 min rollen: 10 min inrijden, dan 20 min constant op 125 W met 90 rpm. Prik lactaat na 10 en 20 min en noteer de gemiddelde hartslag van elke laatste minuut.',[wu(10),st(10,[123,127],'125 W, prik na 10 min'),st(10,[123,127],'125 W, prik na 20 min'),st(20,'Z2','Duur Z2',1),cd()],'lac'],
+  ['do','fiets',0,'Rust of herstelrit','Rust, of 45 min Z1.',[st(45,'Z1','Herstel Z1')]],
+  ['za','fiets',1,'Duurrit','1 u 45 Z2.',[st(105,'Z2','Duur Z2')]],
+  ['zo','fiets',1,'Rustige rit','1 u 15 Z1-Z2.',[st(75,'Z1-Z2','Rustig Z1-Z2')]]]},
+ {w:5,blok:'Opbouw',focus:'Intensieve duur (Z4)',vol:'7 u',s:[
+  ['ma','kracht',0,'Kracht B','Krachtprogramma B.','B'],
+  ['wo','fiets',1,'Z4-blokken','75 min, 3 x 8 min Z4 (145-155 W), 4 min Z1 ertussen.',[wu(),...rep(3,[st(8,[145,155],'Z4'),rz(4)]),st(14,'Z2','Z2',1),cd()]],
+  ['do','fiets',0,'Duur met sprints','60 min Z2, met 8 x 10 s sprint.',[st(30,'Z2','Duur Z2'),...sprints(8,10,3),cd(5)]],
+  ['za','fiets',1,'Lange duurrit','2 u 30 Z2, met 2 x 15 min onderaan Z4 (141-150 W).',[st(45,'Z2','Duur Z2'),st(15,[141,150],'Z4 laag 1/2'),st(20,'Z2','Duur Z2',1),st(15,[141,150],'Z4 laag 2/2'),st(55,'Z2','Duur Z2',1)]],
+  ['zo','fiets',1,'Duurrit','2 u Z2.',[st(120,'Z2','Duur Z2')]]]},
+ {w:6,blok:'Opbouw',focus:'Z4 langer, eerste drempelblokken (Z5)',vol:'7,5 u',s:[
+  ['ma','kracht',0,'Kracht B','Krachtprogramma B.','B'],
+  ['wo','fiets',1,'Lange Z4-blokken','75 min, 3 x 12 min Z4 (150-160 W), 5 min Z1 ertussen.',[wu(),...rep(3,[st(12,[150,160],'Z4'),rz(5)]),st(4,'Z1','Uitrijden',3)]],
+  ['do','fiets',0,'Rollen: drempel','75 min rollen, 4 x 4 min Z5 (165-175 W), 4 min Z1 ertussen.',[wu(),...rep(4,[st(4,[165,175],'Z5'),rz(4)]),st(18,'Z2','Z2',1),cd()]],
+  ['za','fiets',1,'Lange duurrit','2 u 45 Z2, hellingen mogen in Z4, niet hoger.',[st(165,'Z2','Duur Z2, hellingen max Z4')]],
+  ['zo','fiets',1,'Duurrit','2 u Z2.',[st(120,'Z2','Duur Z2')]]]},
+ {w:7,blok:'Opbouw',focus:'Drempel (Z5), langste rit 3 u',vol:'8 u',s:[
+  ['ma','kracht',0,'Kracht B','Krachtprogramma B.','B'],
+  ['wo','fiets',1,'Drempelblokken','75 min, 3 x 8 min Z5 (165-175 W), 4 min Z1 ertussen.',[wu(),...rep(3,[st(8,[165,175],'Z5'),rz(4)]),st(14,'Z2','Z2',1),cd()]],
+  ['do','fiets',0,'Duur met krachtsprints','75 min Z2, met 6 x 15 s sprint vanuit lage snelheid op een zwaar verzet.',[st(45,'Z2','Duur Z2'),...sprints(6,15,3),st(10,'Z1','Uitrijden',3)]],
+  ['za','fiets',1,'Langste rit','3 u Z2, met 3 x 10 min Z4.',[st(45,'Z2','Duur Z2'),st(10,'Z4','Z4 blok 1/3'),st(20,'Z2','Duur Z2',1),st(10,'Z4','Z4 blok 2/3'),st(20,'Z2','Duur Z2',1),st(10,'Z4','Z4 blok 3/3'),st(65,'Z2','Duur Z2',1)]],
+  ['zo','fiets',1,'Duurrit','2 u Z2, mag in groep.',[st(120,'Z2','Duur Z2')]]]},
+ {w:8,blok:'Herstel + test',focus:'Lactaattest op de rollen, zones bijstellen',vol:'5 u',s:[
+  ['ma','core',0,'Core en mobiliteit','Alleen core en mobiliteit, geen beenoefeningen.','core'],
+  ['wo','fiets',1,'Benen wakker houden','60 min Z2, met 3 x 1 min Z5.',[wu(),st(10,'Z2','Z2'),...rep(3,[st(1,'Z5','Z5'),st(4,'Z2','Z2',1)]),st(10,'Z2','Z2',1),cd()]],
+  ['do','test',0,'Lactaattest','Lactaattest op de rollen, volledig protocol: start op 60 W, elke 5 min +30 W tot Thomas niet meer kan. Prik in de laatste 30 s van elke trap.',[...[60,90,120,150,180,210,240,270,300].map(w=>st(5,[w,w],'Trap '+w+' W, prik laatste 30 s')),cd()],'test'],
+  ['za','fiets',1,'Duurrit in nieuwe zones','2 u Z2 in de nieuwe zones.',[st(120,'Z2','Duur Z2')]],
+  ['zo','fiets',1,'Rustige rit','1 u 30 Z1-Z2.',[st(90,'Z1-Z2','Rustig Z1-Z2')]]]},
+ {w:9,blok:'Koersspecifiek',focus:'VO2max (Z6), groepsritten met versnellingen',vol:'7,5 u',s:[
+  ['ma','kracht',0,'Kracht C','Krachtprogramma C (onderhoud).','C'],
+  ['wo','fiets',1,'VO2max','70 min, 5 x 3 min Z6 (195-215 W), 3 min Z1 ertussen.',[wu(),...rep(5,[st(3,[195,215],'Z6'),rz(3)]),st(15,'Z2','Z2',1),cd()]],
+  ['do','fiets',0,'Drempel en sprints','75 min, 2 x 12 min Z5, daarna 6 x 10 s sprint.',[wu(),...rep(2,[st(12,'Z5','Z5'),rz(5)]),...sprints(6,10,2.5),cd(5)]],
+  ['za','fiets',1,'Groepsrit of hellingen','2 u 30 groepsrit met versnellingen, of solo met 6 x 1 min Z6-Z7 op hellingen.',[st(40,'Z2','Duur Z2'),...rep(6,[st(1,[200,260],'Helling Z6-Z7'),st(9,'Z2','Z2',1)]),st(40,'Z2','Duur Z2',1),cd()]],
+  ['zo','fiets',1,'Duurrit','2 u Z2.',[st(120,'Z2','Duur Z2')]]]},
+ {w:10,blok:'Koersspecifiek',focus:'30/30\'s, koerssimulatie of oefenkoers',vol:'7 u',s:[
+  ['ma','kracht',0,'Kracht C','Krachtprogramma C.','C'],
+  ['wo','fiets',1,'30/30\'s','70 min, 2 reeksen van 8 x (30 s Z7 op 250-280 W / 30 s Z1), 8 min Z1 tussen de reeksen.',[wu(),...rep(8,[st(.5,[250,280],'30 s hard'),st(.5,'Z1','30 s los',1)]),rz(8,'Herstel tussen reeksen'),...rep(8,[st(.5,[250,280],'30 s hard'),st(.5,'Z1','30 s los',1)]),st(21,'Z2','Z2',1),cd()]],
+  ['do','fiets',0,'Drempelblokken','60 min Z2, met 3 x 8 min Z5.',[wu(),...rep(3,[st(8,'Z5','Z5'),rz(4)]),cd(9)]],
+  ['za','fiets',1,'Koerssimulatie','Koerssimulatie 2 u: 20 min Z4, 5 x 1 min Z6, 4 sprints. Een oefenkoers of clubwedstrijd vervangt deze rit.',[st(20,'Z2','Inrijden Z2',2),st(20,'Z4','Z4 tempo'),st(15,'Z2','Z2',1),...rep(5,[st(1,'Z6','Z6 versnelling'),rz(3)]),st(15,'Z2','Z2',1),...sprints(4,10,3),st(17.3,'Z2','Z2',1),cd()]],
+  ['zo','fiets',1,'Rustige duurrit','1 u 30 Z2.',[st(90,'Z2','Duur Z2')]]]},
+ {w:11,blok:'Koersweek',focus:'Fris worden, korte prikkels, koers za 6 maart',vol:'4 u + koers',s:[
+  ['ma','core',0,'Core','20 min core, geen beenoefeningen.','core'],
+  ['wo','fiets',1,'Openers','60 min, 3 x 3 min Z5-Z6 (180-200 W), daarna 3 sprints.',[wu(),...rep(3,[st(3,[180,200],'Z5-Z6'),rz(3)]),...sprints(3,10,3),st(6.5,'Z2','Z2',1),cd()]],
+  ['do','fiets',0,'Duur met prikkels','60 min Z2, met 3 x 1 min Z6.',[wu(),st(10,'Z2','Z2'),...rep(3,[st(1,'Z6','Z6'),st(4,'Z2','Z2',1)]),st(10,'Z2','Z2',1),cd()]],
+  ['vr','fiets',0,'Benen losrijden','Rust, of 30 min Z1 met 2 x 10 s sprint.',[st(20,'Z1','Z1'),...sprints(2,10,3),st(3.7,'Z1','Uitrijden',3)]],
+  ['za','koers',1,'Eerste koers','Eerste koers. 20-25 min inrijden, met 3 x 1 min Z5 en 2 korte sprints, klaar 10 min voor de start.',[st(10,'Z1-Z2','Inrijden',2),...rep(3,[st(1,'Z5','Z5'),rz(2)]),...sprints(2,8,2),st(3,'Z1','Los',3)]],
+  ['zo','fiets',1,'Herstelrit','1 u Z1 herstelrit.',[st(60,'Z1','Herstel Z1')]]]}
+];
+
+/* ============ krachtoefeningen ============ */
+const ST={H:[100,22],N:[100,40],P:[100,88],K1:[102,119],F1:[100,150],K2:[98,119],F2:[100,150],E1:[100,64],W1:[101,88],E2:[100,64],W2:[99,88]};
+const pose=o=>({...ST,...o});
+const EX={
+ goblet:{n:'Goblet squat',wt:'kb',a:pose({E1:[110,62],W1:[114,50],E2:[108,62],W2:[112,50]}),b:pose({H:[98,61],N:[94,79],P:[74,118],K1:[106,116],F1:[100,150],K2:[104,116],F2:[98,150],E1:[104,100],W1:[110,86],E2:[102,100],W2:[108,86]}),
+  c:['Houd de kettlebell of dumbbell tegen je borst, ellebogen omlaag.','Voeten iets breder dan de heupen, tenen licht naar buiten.','Zak met de heupen naar achter en omlaag tot de dijen minstens horizontaal zijn.','Knieën wijzen in de richting van de tenen, hielen blijven op de grond.','Duw door de hele voet terug omhoog, rug blijft recht.'],f:'Let op: knieën die naar binnen klappen of hielen die loskomen.'},
+ lunge:{n:'Reverse lunge',wt:'db',a:pose({}),b:pose({H:[97,45],N:[96,63],P:[95,108],K1:[126,116],F1:[126,150],K2:[82,142],F2:[56,146],E1:[96,86],W1:[97,108],E2:[95,86],W2:[96,108]}),
+  c:['Sta rechtop met een dumbbell in elke hand.','Stap met één been groot naar achter.','Zak tot de achterste knie net boven de grond hangt; de voorste knie staat boven de enkel.','Duw via de hiel van het voorste been terug naar de beginhouding.','Wissel van been of doe eerst alle herhalingen aan één kant.'],f:'Let op: voorste knie die ver voorbij de tenen schuift, of een holle rug.'},
+ bulgarian:{n:'Bulgarian split squat',wt:'db',prop:'<rect class="prop" x="20" y="120" width="46" height="30" rx="4"/>',a:pose({H:[100,26],N:[100,44],P:[100,90],K1:[114,120],F1:[124,150],K2:[82,110],F2:[58,120],E1:[100,68],W1:[100,92],E2:[100,68],W2:[100,92]}),b:pose({H:[98,52],N:[98,70],P:[96,116],K1:[126,118],F1:[126,150],K2:[80,142],F2:[58,120],E1:[98,94],W1:[98,116],E2:[98,94],W2:[98,116]}),
+  c:['Leg de wreef van het achterste been op een bank.','Het voorste been staat zo ver dat de knie boven de enkel blijft bij het zakken.','Zak recht omlaag, bovenlichaam licht voorover.','Duw via de hiel van het voorste been omhoog.'],f:'Let op: wiebelen. Begin zonder gewicht tot de balans goed zit.'},
+ rdl:{n:'Roemeense deadlift',wt:'db',a:pose({W1:[102,92],W2:[100,92]}),b:pose({H:[150,67],N:[134,72],P:[90,88],K1:[104,118],F1:[100,150],K2:[102,118],F2:[100,150],E1:[134,96],W1:[134,118],E2:[132,96],W2:[132,118]}),
+  c:['Sta op heupbreedte met dumbbells voor de dijen, knieën licht gebogen.','Duw de heupen naar achter; de dumbbells glijden langs de benen omlaag.','Rug blijft recht en de blik gaat mee met de rug.','Stop als je de hamstrings goed voelt rekken (meestal net onder de knie).','Kom terug omhoog door de heupen naar voren te duwen.'],f:'Let op: een ronde rug. Liever minder diep dan krom.'},
+ stepup:{n:'Step-up',wt:'db',prop:'<rect class="prop" x="118" y="122" width="62" height="28" rx="4"/>',a:pose({H:[102,28],N:[102,46],P:[100,92],K1:[128,100],F1:[136,122],K2:[99,121],F2:[98,150],E1:[100,70],W1:[100,94],E2:[101,70],W2:[101,94]}),b:pose({H:[140,-4],N:[140,14],P:[140,60],K1:[141,91],F1:[140,122],K2:[166,66],F2:[162,96],E1:[140,38],W1:[140,62],E2:[139,38],W2:[139,62]}),
+  c:['Zet één voet volledig op een stevige bank of box (kniehoogte).','Duw via dat been omhoog tot je rechtop staat; het andere been helpt niet mee.','Trek de knie van het andere been kort op.','Stap gecontroleerd terug af.'],f:'Let op: afzetten met het onderste been. Het werk zit in het been op de box.'},
+ jump:{n:'Squat jump',a:pose({H:[98,61],N:[94,79],P:[74,118],K1:[106,116],F1:[100,150],K2:[104,116],F2:[98,150],E1:[80,98],W1:[66,108],E2:[82,98],W2:[68,108]}),b:pose({H:[100,0],N:[100,18],P:[100,64],K1:[101,96],F1:[100,128],K2:[99,96],F2:[99,128],E1:[114,0],W1:[126,-12],E2:[112,0],W2:[124,-12]}),
+  c:['Zak in een halve squat, armen naar achter.','Spring explosief zo hoog mogelijk, armen zwaaien mee omhoog.','Land zacht op de voorvoeten en zak meteen door de knieën.','Neem tussen elke reeks volledig rust: elke sprong moet maximaal zijn.'],f:'Variant: box jump op een lage box. Altijd afstappen, niet afspringen.'},
+ bridge:{n:'Glute bridge',a:pose({H:[32,140],N:[50,142],P:[96,144],K1:[124,116],F1:[140,148],K2:[122,116],F2:[138,148],E1:[72,146],W1:[94,148],E2:[72,146],W2:[94,148]}),b:pose({H:[34,140],N:[52,140],P:[102,120],K1:[128,110],F1:[140,148],K2:[126,110],F2:[138,148],E1:[72,146],W1:[94,148],E2:[72,146],W2:[94,148]}),
+  c:['Lig op de rug, knieën gebogen, voeten plat op heupbreedte.','Span buik en bilspieren aan en duw de heupen omhoog.','Bovenaan vormen knieën, heupen en schouders een rechte lijn; 1 s vasthouden.','Zak gecontroleerd terug.'],f:'Let op: hol trekken in de onderrug. De kracht komt uit de billen.'},
+ bridge1:{n:'Eenbenige glute bridge',a:pose({H:[32,140],N:[50,142],P:[96,144],K1:[124,116],F1:[140,148],K2:[124,112],F2:[150,100],E1:[72,146],W1:[94,148],E2:[72,146],W2:[94,148]}),b:pose({H:[34,140],N:[52,140],P:[102,120],K1:[128,110],F1:[140,148],K2:[130,104],F2:[156,92],E1:[72,146],W1:[94,148],E2:[72,146],W2:[94,148]}),
+  c:['Zoals de glute bridge, maar met één been gestrekt in de lucht.','Duw via de hiel van het steunbeen de heupen omhoog.','Houd het bekken recht: de heup aan de kant van het vrije been zakt niet.'],f:'Let op: kantelend bekken. Minder hoog is beter dan scheef.'},
+ plank:{n:'Plank',a:pose({H:[42,112],N:[58,120],P:[104,128],K1:[134,134],F1:[166,144],K2:[134,134],F2:[166,144],E1:[60,146],W1:[84,146],E2:[60,146],W2:[84,146]}),
+  c:['Steun op de onderarmen, ellebogen onder de schouders.','Lichaam in één rechte lijn van hoofd tot hielen.','Buik intrekken en bilspieren aanspannen.','Rustig blijven ademen.'],f:'Let op: doorzakkende heupen of de billen in de lucht.'},
+ sideplank:{n:'Side plank',a:pose({H:[46,112],N:[62,118],P:[110,138],K1:[139,143],F1:[165,146],K2:[139,143],F2:[165,146],E1:[62,144],W1:[86,146],E2:[84,112],W2:[106,128]}),b:pose({H:[46,112],N:[62,118],P:[110,130],K1:[139,139],F1:[165,146],K2:[139,139],F2:[165,146],E1:[62,144],W1:[86,146],E2:[84,104],W2:[106,120]}),
+  c:['Lig op de zij, steun op de onderarm met de elleboog onder de schouder.','Duw de heup omhoog tot het lichaam een rechte lijn is.','Bovenste hand op de heup of omhoog.','Houd vast, dan wissel van kant.'],f:'Let op: heup die doorzakt of naar achter draait.'},
+ deadbug:{n:'Dead bug',a:pose({H:[34,136],N:[52,140],P:[100,140],K1:[102,110],F1:[130,110],K2:[102,110],F2:[130,110],E1:[54,117],W1:[56,94],E2:[54,117],W2:[56,94]}),b:pose({H:[34,136],N:[52,140],P:[100,140],K1:[102,110],F1:[130,110],K2:[128,130],F2:[160,136],E1:[30,130],W1:[10,124],E2:[54,117],W2:[56,94]}),
+  c:['Lig op de rug, armen recht omhoog, knieën 90° boven de heupen.','Druk de onderrug tegen de grond en houd die daar.','Strek tegelijk één arm naar achter en het andere been naar voren.','Terug en wissel van kant. Traag en gecontroleerd.'],f:'Let op: onderrug die loskomt. Dan minder ver strekken.'},
+ birddog:{n:'Bird dog',a:pose({H:[52,104],N:[68,112],P:[118,114],K1:[120,146],F1:[150,147],K2:[120,146],F2:[150,147],E1:[68,130],W1:[68,148],E2:[68,130],W2:[68,148]}),b:pose({H:[52,104],N:[68,112],P:[118,114],K1:[120,146],F1:[150,147],K2:[146,112],F2:[174,110],E1:[46,108],W1:[24,104],E2:[68,130],W2:[68,148]}),
+  c:['Op handen en knieën: handen onder de schouders, knieën onder de heupen.','Strek tegelijk één arm naar voren en het andere been naar achter.','Rug blijft vlak, alsof er een glas water op ligt.','Even vasthouden, terug en wissel.'],f:'Let op: draaiend bekken of een holle rug.'},
+ pallof:{n:'Pallof press',band:1,a:pose({K1:[106,120],F1:[104,150],K2:[94,120],F2:[96,150],E1:[110,64],W1:[114,52],E2:[108,64],W2:[112,52]}),b:pose({K1:[106,120],F1:[104,150],K2:[94,120],F2:[96,150],E1:[122,48],W1:[144,48],E2:[120,48],W2:[142,48]}),
+  c:['Maak een elastiek of kabel vast op borsthoogte en ga er zijdelings naast staan.','Houd de handgreep met twee handen tegen de borst.','Duw de armen recht naar voren zonder mee te draaien.','2 s vasthouden en terug. Het werk zit in de buik die het draaien tegenhoudt.'],f:'Let op: meedraaien met de schouders.'},
+ ham:{n:'Hamstrings rekken',a:pose({H:[32,140],N:[50,142],P:[96,144],K1:[108,114],F1:[118,84],K2:[126,146],F2:[156,148],E1:[74,124],W1:[104,104],E2:[74,124],W2:[104,104]}),
+  c:['Lig op de rug, één been gestrekt omhoog.','Houd het been vast achter de dij of met een handdoek rond de voet.','Trek zacht aan tot je rek voelt achter in het been.'],f:'2 x 30 s per been.'},
+ hip:{n:'Heupbuigers rekken',a:pose({H:[96,48],N:[96,64],P:[96,110],K1:[126,114],F1:[128,150],K2:[82,146],F2:[54,148],E1:[110,84],W1:[124,108],E2:[110,84],W2:[124,108]}),
+  c:['Knielende lunge: achterste knie op een kussen.','Kantel het bekken naar achter (billen aanspannen).','Schuif de heup licht naar voren tot je rek voelt vooraan de heup van het achterste been.'],f:'2 x 30 s per kant.'},
+ glute:{n:'Bilspieren rekken',a:pose({H:[32,138],N:[50,141],P:[98,143],K1:[118,114],F1:[138,146],K2:[128,124],F2:[116,110],E1:[76,128],W1:[112,118],E2:[76,128],W2:[112,118]}),
+  c:['Lig op de rug, voeten op de grond.','Leg de enkel van één been op de knie van het andere (figuur 4).','Trek het onderste been naar je toe tot je rek voelt in de bil.'],f:'2 x 30 s per kant.'},
+ calf:{n:'Kuiten rekken',prop:'<rect class="prop" x="176" y="0" width="12" height="150"/>',a:pose({H:[152,34],N:[142,48],P:[112,90],K1:[140,118],F1:[140,150],K2:[88,120],F2:[64,150],E1:[160,60],W1:[176,52],E2:[160,60],W2:[176,52]}),
+  c:['Handen tegen een muur, één been ver naar achter.','Achterste been gestrekt, hiel op de grond.','Leun naar de muur tot je rek voelt in de kuit.'],f:'2 x 30 s per been.'}
+};
+const PROG={
+ A:{n:'Kracht A',wk:'week 1-4',ex:[['goblet','3 x 10'],['lunge','3 x 8 per been'],['rdl','3 x 10'],['stepup','3 x 8 per been'],['bridge','3 x 12, daarna eenbenig'],['plank','3 x 30-45 s'],['sideplank','3 x 20-30 s per kant'],['deadbug','3 x 10'],['birddog','3 x 8 per kant']]},
+ B:{n:'Kracht B',wk:'week 5-8',ex:[['goblet','4 x 6-8, zwaarder'],['bulgarian','3 x 6-8 per been'],['rdl','3 x 8, zwaarder'],['jump','3 x 5, volle rust'],['bridge1','3 x 10 per been'],['plank','3 x 45-60 s'],['sideplank','3 x 30-40 s per kant'],['deadbug','3 x 12'],['pallof','3 x 10 per kant']]},
+ C:{n:'Kracht C',wk:'week 9-11',ex:[['goblet','2 x 6'],['lunge','2 x 6 per been'],['rdl','2 x 6'],['jump','3 x 4'],['bridge1','2 x 10 per been'],['plank','2 x 45 s'],['sideplank','2 x 30 s per kant'],['deadbug','2 x 10']]},
+ core:{n:'Core',wk:'thuis, 15-20 min',ex:[['plank','3 x 30-45 s'],['sideplank','3 x 20-30 s per kant'],['deadbug','3 x 10'],['birddog','3 x 8 per kant']]},
+ mob:{n:'Mobiliteit',wk:'10 min na elke training',ex:[['ham','2 x 30 s per been'],['hip','2 x 30 s per kant'],['glute','2 x 30 s per kant'],['calf','2 x 30 s per been']]}
+};
+const WEIGHTED=['goblet','lunge','bulgarian','rdl','stepup'];
+
+/* ============ hulpfuncties ============ */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const todayS=()=>ds(new Date());
+const fmtD=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]};
+const dayIdx=s=>(pd(s).getDay()+6)%7;
+const weekOf=s=>Math.floor((pd(s)-pd(START))/864e5/7)+1;
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const hm=min=>{min=Math.round(min);const h=Math.floor(min/60),m=min%60;return h?h+' u'+(m?' '+String(m).padStart(2,'0'):''):m+' min'};
+const r1=v=>v==null?'':(Math.round(v*10)/10).toString().replace('.',',');
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+
+/* sessies opbouwen */
+const SES=[];
+WEEKS.forEach(W=>W.s.forEach(([dag,soort,kern,titel,oms,x,extra])=>{
+ const date=addD(START,(W.w-1)*7+DAYS.indexOf(dag));
+ const s={id:'w'+W.w+'-'+dag,w:W.w,dag,date,soort,kern:!!kern,titel,oms,extra:extra||null};
+ if(Array.isArray(x)){s.steps=x;s.min=x.reduce((a,b)=>a+b.d,0)/60}else{s.prog=x;s.min=x==='core'?15:50}
+ SES.push(s)}));
+const SID=Object.fromEntries(SES.map(s=>[s.id,s]));
+
+/* ============ opslag ============ */
+const LS='thomas-app-v1';
+const S={logs:{},days:{},zones:null};
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c){S.logs=c.logs||{};S.days=c.days||{};S.zones=c.zones||null}}catch(e){}
+const cache=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let db=null,dbState='lokaal';
+const Z=()=>S.zones||DEFZ;
+const zone=k=>Z().find(z=>z.z===k);
+function target(t){
+ if(Array.isArray(t))return t;
+ if(t==='open')return null;
+ const [a,b]=t.split('-');const za=zone(a),zb=zone(b||a);
+ return [za.lo,zb.hi||za.lo+200];
+}
+function zoneOfW(w){const zs=Z();for(let i=zs.length-1;i>=0;i--)if(w>=zs[i].lo&&i>0)return zs[i].z;return 'Z1'}
+function zcol(t){if(t==='open')return 'var(--acc)';const r=target(t);const m=(r[0]+r[1])/2;const z=zoneOfW(m);const i=Math.min(7,+z.slice(1));return i>=7?'var(--z7)':'var(--z'+i+')'}
+function zh(t){if(t==='open')return 100;const r=target(t);const m=(r[0]+r[1])/2;return Math.max(14,Math.min(100,m/2.6))}
+
+async function save(col,id,obj){
+ S[col==='trainingen'?'logs':'days'][id]=obj;cache();
+ if(db){try{await db.doc(col+'/'+id).set(obj);setSync()}catch(e){setSync('Niet bewaard op server, wel op dit toestel')}}
+}
+async function del(col,id){
+ delete S[col==='trainingen'?'logs':'days'][id];cache();
+ if(db){try{await db.doc(col+'/'+id).delete()}catch(e){setSync('Wissen mislukt op server')}}
+}
+async function saveZones(z){S.zones=z;cache();if(db){try{await db.doc('instellingen/zones').set({z})}catch(e){}}}
+function setSync(t){$('#sync').textContent=t||(db?'Bewaard in je account':'Bewaard op dit toestel')}
+
+async function initDb(){
+ const to=setTimeout(()=>{if(!db)setSync('Bewaard op dit toestel')},10000);
+ try{db=await window.claude?.use?.('db')}catch(e){db=null}
+ clearTimeout(to);
+ if(!db){setSync();return}
+ setSync('Verbinden…');
+ const sub=(col,key)=>db.collection(col).onSnapshot(snap=>{
+  if(snap.metadata?.fromCache&&!snap.docs.length)return;
+  const o={};snap.docs.forEach(d=>{o[d.id]=d.data()});
+  /* lokaal bewaarde gegevens die nog niet op de server staan, alsnog doorsturen */
+  if(!snap.metadata?.fromCache){for(const[id,v]of Object.entries(S[key]))if(!(id in o)&&!v._del){o[id]=v;db.doc(col+'/'+id).set(v).catch(()=>{})}}
+  S[key]=o;cache();setSync();render(false)},()=>setSync('Server niet bereikbaar, bewaard op dit toestel'));
+ sub('trainingen','logs');sub('dagen','days');
+ db.doc('instellingen/zones').onSnapshot(s=>{if(s.exists&&s.data().z){S.zones=s.data().z;cache();render(false)}},()=>{});
+}
+
+/* ============ FIT: workout schrijven ============ */
+const CT=[0,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];
+function crc16(a,c=0){for(const b of a){let t=CT[c&15];c=(c>>4)&0xFFF;c=c^t^CT[b&15];t=CT[c&15];c=(c>>4)&0xFFF;c=c^t^CT[(b>>4)&15]}return c}
+const ascii=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'');
+function fitWorkout(name,steps){
+ const B=[];const u8=v=>B.push(v&255),u16=v=>{u8(v);u8(v>>8)},u32=v=>{u16(v&0xffff);u16(v>>>16)};
+ const str=(s,n)=>{const a=ascii(s).slice(0,n-1);for(let i=0;i<n;i++)u8(i<a.length?a.charCodeAt(i):0)};
+ const def=(l,g,f)=>{u8(0x40|l);u8(0);u8(0);u16(g);u8(f.length);f.forEach(([n,s,t])=>{u8(n);u8(s);u8(t)})};
+ const now=Math.floor(Date.now()/1000)-631065600;
+ def(0,0,[[0,1,0],[1,2,0x84],[2,2,0x84],[3,4,0x8c],[4,4,0x86]]);
+ u8(0);u8(5);u16(255);u16(0);u32((Math.random()*0x7fffffff)|1);u32(now);
+ def(1,26,[[4,1,0],[6,2,0x84],[8,32,7]]);
+ u8(1);u8(2);u16(steps.length);str(name,32);
+ def(2,27,[[254,2,0x84],[0,32,7],[1,1,0],[2,4,0x86],[3,1,0],[4,4,0x86],[5,4,0x86],[6,4,0x86],[7,1,0]]);
+ steps.forEach((s,i)=>{const r=target(s.t);u8(2);u16(i);str(s.n,32);u8(0);u32(Math.round(s.d*1000));
+  if(r){u8(4);u32(0);u32(r[0]+1000);u32(r[1]+1000)}else{u8(2);u32(0);u32(0);u32(0)}
+  u8([0,1,2,3][s.k]||0)});
+ const h=[14,0x20,0x34,0x08];const len=B.length;h.push(len&255,(len>>8)&255,(len>>16)&255,(len>>>24)&255);'.FIT'.split('').forEach(c=>h.push(c.charCodeAt(0)));
+ const hc=crc16(h);h.push(hc&255,hc>>8);
+ const all=h.concat(B);const c=crc16(all);all.push(c&255,c>>8);
+ return new Uint8Array(all);
+}
+/* zip zonder compressie (.fit staat niet op de downloadlijst, .zip wel) */
+const C32=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=a=>{let c=0xFFFFFFFF;for(const b of a)c=C32[(c^b)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){
+ const out=[],cen=[];let off=0;const enc=new TextEncoder();
+ const w16=(a,v)=>a.push(v&255,(v>>8)&255),w32=(a,v)=>a.push(v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255);
+ for(const f of files){const nm=enc.encode(f.name),c=crc32(f.data),L=[];
+  w32(L,0x04034b50);w16(L,20);w16(L,0);w16(L,0);w16(L,0);w16(L,0x21);w32(L,c);w32(L,f.data.length);w32(L,f.data.length);w16(L,nm.length);w16(L,0);
+  const C=[];w32(C,0x02014b50);w16(C,20);w16(C,20);w16(C,0);w16(C,0);w16(C,0);w16(C,0x21);w32(C,c);w32(C,f.data.length);w32(C,f.data.length);w16(C,nm.length);w16(C,0);w16(C,0);w16(C,0);w16(C,0);w32(C,0);w32(C,off);
+  out.push(new Uint8Array(L),nm,f.data);cen.push(new Uint8Array(C),nm);off+=L.length+nm.length+f.data.length}
+ const cs=cen.reduce((a,b)=>a+b.length,0);const E=[];w32(E,0x06054b50);w16(E,0);w16(E,0);w16(E,files.length);w16(E,files.length);w32(E,cs);w32(E,off);w16(E,0);
+ return new Blob([...out,...cen,new Uint8Array(E)]);
+}
+const fitName=s=>ascii(`W${s.w}-${s.dag}-${s.titel}`).replace(/[^A-Za-z0-9-]+/g,'_').slice(0,40)+'.fit';
+const wktName=s=>`W${s.w} ${s.dag} ${s.titel}`;
+const STANDALONE=!window.claude;
+function plainDownload(filename,data){
+ const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':filename.endsWith('.json')?'application/json':'application/octet-stream'});
+ const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+async function download(filename,data,btn,okTxt){
+ if(STANDALONE){plainDownload(filename,data);toast(btn,okTxt||'Bestand klaar. Op de iPhone: tik op Download en kies Bewaar in Bestanden.');return}
+ const dl=await window.claude?.use?.('downloads').catch(()=>null);
+ if(!dl){toast(btn,'Downloaden kan hier niet.');return}
+ try{await dl.save({filename,data});toast(btn,okTxt||'Bewaard.')}
+ catch(e){toast(btn,e?.code==='declined'?'Geannuleerd.':'Downloaden lukte niet ('+(e?.code||'fout')+').')}
+}
+function toast(btn,t){const m=btn?.closest('.card,.fs,section,form,.week')?.querySelector('.msg')||$('#logmsg');if(m){m.textContent=t}}
+
+/* ============ FIT: activiteit lezen ============ */
+function parseFit(buf){
+ const dv=new DataView(buf);const hs=dv.getUint8(0);if(String.fromCharCode(dv.getUint8(8),dv.getUint8(9),dv.getUint8(10),dv.getUint8(11))!=='.FIT')throw new Error('Geen FIT-bestand');
+ const end=Math.min(buf.byteLength,hs+dv.getUint32(4,true));let p=hs;const defs={};let ses=null;const rec=[];
+ const rd=(t,sz,le)=>{const b=t&31;
+  if(sz===1){const v=dv.getUint8(p);return(b===1)?(v>127?v-256:v):(v===255&&b!==10?null:v)}
+  if(sz===2){const v=dv.getUint16(p,le);return b===3?(v>32767?v-65536:v):(v===65535?null:v)}
+  if(sz===4){const v=dv.getUint32(p,le);return b===5?(v|0):(v===0xFFFFFFFF?null:v)}return null};
+ while(p<end){const h=dv.getUint8(p++);
+  if(h&0x80){const d=defs[(h>>5)&3];if(!d)break;const o=readMsg(d);if(d.g===20)rec.push(o);continue}
+  const l=h&15;
+  if(h&0x40){p++;const le=dv.getUint8(p++)===0;const g=dv.getUint16(p,le);p+=2;const n=dv.getUint8(p++);const f=[];for(let i=0;i<n;i++){f.push([dv.getUint8(p),dv.getUint8(p+1),dv.getUint8(p+2)]);p+=3}
+   let dev=0;if(h&0x20){const nd=dv.getUint8(p++);for(let i=0;i<nd;i++){dev+=dv.getUint8(p+1);p+=3}}defs[l]={g,le,f,dev}}
+  else{const d=defs[l];if(!d)break;const o=readMsg(d);if(d.g===18&&!ses)ses=o;if(d.g===20)rec.push(o)}}
+ function readMsg(d){const o={};for(const[n,sz,t]of d.f){if(p+sz>buf.byteLength){p=buf.byteLength;return o}o[n]=rd(t,sz,d.le);p+=sz}p+=d.dev;return o}
+ const r={};
+ if(ses){r.start=ses[2];r.min=(ses[8]??ses[7])!=null?(ses[8]??ses[7])/60000:null;r.km=ses[9]!=null?ses[9]/100000:null;r.hr=ses[16];r.hrmax=ses[17];r.cad=ses[18];r.w=ses[20];r.np=ses[34];r.kcal=ses[11]}
+ const pts=rec.filter(x=>x[3]!=null||x[7]!=null);
+ if(pts.length>60){
+  const hrs=pts.filter(x=>x[3]>0).map(x=>x[3]),pw=pts.map(x=>x[7]).filter(v=>v!=null);
+  if(r.hr==null&&hrs.length)r.hr=Math.round(avg(hrs));
+  if(r.hrmax==null&&hrs.length)r.hrmax=Math.max(...hrs);
+  if(r.w==null&&pw.length)r.w=Math.round(avg(pw));
+  if(r.min==null&&rec[0]?.[253]&&rec.at(-1)?.[253])r.min=(rec.at(-1)[253]-rec[0][253])/60;
+  if(r.start==null)r.start=rec[0]?.[253];
+  if(r.np==null&&pw.length>60){const a=[];let s=0;for(let i=0;i<pw.length;i++){s+=pw[i];if(i>=30)s-=pw[i-30];if(i>=29)a.push((s/30)**4)}r.np=Math.round(avg(a)**.25)}
+  const both=pts.filter(x=>x[3]>0&&x[7]!=null);
+  if(both.length>600){const h=Math.floor(both.length/2);const ef=a=>avg(a.map(x=>x[7]))/avg(a.map(x=>x[3]));const e1=ef(both.slice(0,h)),e2=ef(both.slice(h));r.dec=Math.round((e1-e2)/e1*1000)/10}
+  if(pw.length){const zs=Z();const c=new Array(zs.length).fill(0);pw.forEach(v=>{let i=0;for(let j=zs.length-1;j>0;j--)if(v>=zs[j].lo){i=j;break}c[i]++});r.tiz=c.map(v=>Math.round(v/pw.length*100))}
+ }
+ if(r.start)r.date=ds(new Date((r.start+631065600)*1000));
+ return r;
+}
+
+/* ============ figuren ============ */
+let figN=0;
+function fig(key){
+ const e=EX[key];const A=e.a,B=e.b||e.a,anim=e.b&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const P=(p,ks)=>ks.map(k=>p[k].join(',')).join(' ');
+ const an=(attr,a,b)=>anim&&a!==b?`<animate attributeName="${attr}" values="${a};${b};${b};${a};${a}" keyTimes="0;.4;.55;.95;1" dur="3.4s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1;.45 0 .55 1;0 0 1 1"/>`:'';
+ const pl=(ks,c)=>{const a=P(A,ks),b=P(B,ks);return `<polyline class="${c}" points="${a}">${an('points',a,b)}</polyline>`};
+ let s=`<svg class="fig" viewBox="0 -18 200 178" role="img" aria-label="${esc(e.n)}"><line class="gnd" x1="0" y1="151" x2="200" y2="151" stroke-width="2"/>${e.prop||''}<g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">`;
+ if(e.band){const a=A.W1.join(',')+' 198,'+A.W1[1],b=B.W1.join(',')+' 198,'+B.W1[1];s+=`<polyline class="band" stroke-width="3" points="${a}">${an('points',a,b)}</polyline>`}
+ s+=pl(['P','K2','F2'],'far')+pl(['N','E2','W2'],'far')+pl(['H','N','P'],'near')+pl(['P','K1','F1'],'near')+pl(['N','E1','W1'],'near')+'</g>';
+ s+=`<circle class="head" r="10" cx="${A.H[0]}" cy="${A.H[1]}">${an('cx',A.H[0],B.H[0])}${an('cy',A.H[1],B.H[1])}</circle>`;
+ const wt=(W,cls)=>{if(!e.wt)return'';const x=W[0],y=W[1];return e.wt==='kb'?`<g class="wt"><rect x="${x-9}" y="${y-2}" width="18" height="16" rx="6"/></g>`:`<rect class="wt" x="${x-10}" y="${y-4}" width="20" height="8" rx="3"/>`};
+ if(e.wt){s+=`<g>${wt(A.W1)}${anim?`<animateTransform attributeName="transform" type="translate" values="0 0;${B.W1[0]-A.W1[0]} ${B.W1[1]-A.W1[1]};${B.W1[0]-A.W1[0]} ${B.W1[1]-A.W1[1]};0 0;0 0" keyTimes="0;.4;.55;.95;1" dur="3.4s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1;.45 0 .55 1;0 0 1 1"/>`:''}</g>`}
+ return s+'</svg>';
+}
+function exCard(key,sets){const e=EX[key];return `<article class="ex">${fig(key)}<h3>${esc(e.n)}</h3><div class="sets">${esc(sets)}</div><ol>${e.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><div class="fout">${esc(e.f)}</div></article>`}
+
+/* ============ onderdelen ============ */
+function zchips(s){
+ if(!s.steps)return'';
+ const used=new Set();s.steps.forEach(x=>{if(typeof x.t==='string'&&x.t!=='open')x.t.split('-').forEach(z=>used.add(z));else if(Array.isArray(x.t))used.add(zoneOfW((x.t[0]+x.t[1])/2))});
+ return `<div class="chips">${[...used].sort().map(k=>{const z=zone(k);if(!z)return'';return `<span class="chip"><b>${k}</b>${z.lo}${z.hi?'-'+z.hi:'+'} W · ${z.hh?(z.hl?z.hl+'-':'< ')+z.hh:(z.hl?'> '+z.hl:'n.v.t.')} bpm · RPE ${z.rpe}</span>`}).join('')}</div>`;
+}
+function profile(s){
+ if(!s.steps)return'';const tot=s.steps.reduce((a,b)=>a+b.d,0);
+ const groups=[];s.steps.forEach(x=>{const r=target(x.t),key=x.t==='open'?'open':r.join('-');const g=groups.at(-1);if(g&&g.key===key&&g.n.replace(/ \d+\/\d+$/,'')===x.n.replace(/ \d+\/\d+$/,''))g.d+=x.d;else groups.push({key,d:x.d,n:x.n,t:x.t})});
+ const list=[];groups.forEach(g=>{const r=target(g.t);list.push(`<li><span style="background:${zcol(g.t)}"></span>${hm(g.d/60)!=='0 min'&&g.d>=60?hm(g.d/60):g.d+' s'} · ${esc(g.n.replace(/ \d+\/\d+$/,''))}${r?` (${r[0]===r[1]?r[0]:r[0]+'-'+r[1]} W)`:' (alles geven)'}</li>`)});
+ const compact=[];list.forEach(l=>{const p=compact.at(-1);if(p&&p.l===l)p.c++;else compact.push({l,c:1})});
+ return `<div class="prof" aria-hidden="true">${s.steps.map(x=>`<i style="flex:${x.d} 0 0;height:${zh(x.t)}%;background:${zcol(x.t)}"></i>`).join('')}</div><div class="profx"><span>0</span><span>${hm(tot/60)}</span></div>
+ <details><summary class="muted" style="cursor:pointer;margin-top:6px">Alle blokken</summary><ul class="steps">${compact.map(x=>x.c>1?x.l.replace('<li>',`<li>${x.c} x `):x.l).join('')}</ul></details>`;
+}
+function logOf(id){return S.logs[id]}
+function sessionCard(s,full=true){
+ const L=logOf(s.id);const t=todayS();
+ const st=L?.done?'<span class="tag done">Gedaan</span>':(s.date<t?'<span class="tag" style="border-color:var(--bad)">Niet ingevuld</span>':'');
+ let body='';
+ if(s.prog){const p=PROG[s.prog.replace('-','')];
+  body=`<p>${esc(s.oms)}</p><div class="chips">${p.ex.map(([k,v])=>`<span class="chip">${esc(EX[k].n)} · ${esc(s.prog==='A-'?minusOne(v):v)}</span>`).join('')}</div><div class="btns"><a class="btn alt small" href="#kracht" data-prog="${s.prog.replace('-','')}">Uitleg met figuren</a></div>`}
+ else body=`<p>${esc(s.oms)}</p>${zchips(s)}${profile(s)}`;
+ const fit=s.steps?`<button class="btn alt" data-fit="${s.id}">Garmin-workout (.fit)</button>`:'';
+ const sum=L?.done?`<p class="muted" style="margin:8px 0 0">${[L.min&&hm(L.min),L.w&&L.w+' W gem.',L.hr&&L.hr+' bpm gem.',L.rpe&&'RPE '+L.rpe].filter(Boolean).join(' · ')}</p>`:'';
+ return `<section class="card${s.kern?' kern':''}"><div>${s.kern?'<span class="tag k">Kern</span>':''}<span class="tag">${esc(soortN(s.soort))}</span><span class="tag">${hm(s.min)}</span>${st}</div>
+ <h3 style="margin-top:8px">${esc(s.titel)}</h3>${body}${sum}
+ <div class="btns"><button class="btn${L?.done?' alt':' acc'}" data-log="${s.id}">${L?.done?'Gegevens aanpassen':'Invullen na training'}</button>${fit}</div><div class="msg muted"></div></section>`;
+}
+const minusOne=v=>v.replace(/^(\d)/,m=>Math.max(1,+m-1));
+const soortN=s=>({fiets:'Fiets',kracht:'Kracht',core:'Core',test:'Test',koers:'Koers',extra:'Extra'}[s]||s);
+
+/* ============ views ============ */
+let cur=todayS();
+const V={};
+V.vandaag=()=>{
+ const t=todayS();const ses=SES.filter(s=>s.date===cur);
+ const w=weekOf(cur);const W=WEEKS[w-1];
+ const D=dayIdx(cur);const lbl=cur===t?'Vandaag':cur===addD(t,1)?'Morgen':cur===addD(t,-1)?'Gisteren':DAYN[DAYS[D]];
+ let h=`<div class="datebar"><button class="ib" data-nav="-1" aria-label="Vorige dag">‹</button><h1>${lbl}<br><span class="muted" style="font-size:18px;font-family:Barlow">${DAYN[DAYS[D]]} ${fmtD(cur)}${W?' · week '+w+' · '+W.blok:''}</span></h1><button class="ib" data-nav="1" aria-label="Volgende dag">›</button></div>`;
+ if(cur!==t)h+=`<div style="text-align:center"><button class="btn alt small" data-today>Naar vandaag</button></div>`;
+ h+=rhrAlert(cur);
+ if(ses.length)h+=ses.map(s=>sessionCard(s)).join('');
+ else{const nx=SES.find(s=>s.date>cur);
+  h+=`<section class="card"><h3>${cur<START?'Het schema start op maandag 21 december':'Rustdag'}</h3><p class="muted">${cur<START?'Gebruik de pijltjes of het schema om vooruit te kijken.':'Herstel hoort bij de training. Mobiliteit mag: 10 min rekken.'}</p>${nx?`<p>Volgende training: <b>${DAYN[nx.dag]} ${fmtD(nx.date)}</b>, ${esc(nx.titel)}.</p><button class="btn alt small" data-go="${nx.date}">Bekijk</button>`:''}</section>`}
+ Object.values(S.logs).filter(l=>l.extra&&l.date===cur).forEach(l=>{h+=`<section class="card"><span class="tag">Extra</span><span class="tag done">Gedaan</span><h3 style="margin-top:8px">${esc(l.titel||'Extra training')}</h3><p class="muted">${[l.min&&hm(l.min),l.w&&l.w+' W',l.hr&&l.hr+' bpm',l.rpe&&'RPE '+l.rpe].filter(Boolean).join(' · ')}</p><button class="btn alt" data-log="${esc(l.id)}">Aanpassen</button></section>`});
+ const d=S.days[cur];
+ h+=`<section class="card"><h3>Ochtendcheck</h3><p class="muted" style="margin:4px 0 0">Rusthartslag meten bij het opstaan, nog liggend.</p>${d?`<p>${[d.rhr&&'Rusthartslag '+d.rhr+' bpm',d.slaap&&'slaap '+r1(d.slaap)+' u',d.kg&&r1(d.kg)+' kg',d.gev&&'gevoel '+d.gev+'/5'].filter(Boolean).join(' · ')}</p>`:''}<div class="btns"><button class="btn alt" data-day="${cur}">${d?'Aanpassen':'Invullen'}</button><button class="btn alt" data-extra="${cur}">+ Extra training</button></div></section>`;
+ return h;
+};
+function rhrAlert(date){
+ const d=S.days[date];if(!d?.rhr)return'';
+ const prev=Object.entries(S.days).filter(([k,v])=>k<date&&v.rhr).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,7).map(x=>x[1].rhr);
+ if(prev.length<3)return'';const b=avg(prev);
+ if(d.rhr>=b+5)return `<div class="alert warn">Rusthartslag ${d.rhr} bpm, ${Math.round(d.rhr-b)} slagen boven het gemiddelde van de vorige dagen. Volgens het schema vandaag alleen Z1 of rust.</div>`;
+ return'';
+}
+V.schema=()=>{
+ const t=todayS();
+ let h=`<h2>Schema per week</h2><p class="muted">Kerntrainingen (blauw) gaan altijd door. Tik op een dag om de training te openen.</p>`;
+ h+=WEEKS.map(W=>{const ss=SES.filter(s=>s.w===W.w);const done=ss.filter(s=>logOf(s.id)?.done).length;
+  const open=t>=addD(START,(W.w-1)*7)&&t<=addD(START,(W.w-1)*7+6);
+  return `<details class="week" ${open?'open':''}><summary><b>Week ${W.w}</b><span style="flex:2">${fmtD(addD(START,(W.w-1)*7))}-${fmtD(addD(START,(W.w-1)*7+6))}<br><span class="muted" style="font-size:14px">${esc(W.blok)} · ${esc(W.vol)}</span></span><span class="bar" title="${done}/${ss.length} gedaan"><i style="width:${done/ss.length*100}%"></i></span></summary>
+  <div class="muted" style="padding:8px 14px">${esc(W.focus)}</div>
+  ${ss.map(s=>{const L=logOf(s.id);const c=L?.done?'on':s.date<t?'miss':'';return `<a class="dayrow" href="#vandaag" data-go="${s.date}"><span class="d">${s.dag[0].toUpperCase()+s.dag.slice(1)}<small>${fmtD(s.date)}</small></span><span>${s.kern?'<span class="tag k">Kern</span>':''}<b>${esc(s.titel)}</b><br><span class="muted" style="font-size:14px">${esc(s.oms)}</span></span><span class="ck ${c}" aria-label="${L?.done?'gedaan':'niet gedaan'}">${L?.done?'✓':''}</span></a>`}).join('')}
+  ${W.w<=11?`<div style="padding:10px 14px;border-top:1px solid var(--line)"><button class="btn alt small" data-fitweek="${W.w}">Alle fietstrainingen van week ${W.w} als .fit</button><div class="msg muted"></div></div>`:''}</details>`}).join('');
+ h+=zonesTable();
+ return h;
+};
+function zonesTable(){
+ return `<h2>Trainingszones</h2><p class="muted">Intervallen sturen op vermogen, hartslag als controle bij duurritten. Op de rollen ligt de hartslag 3 tot 5 slagen hoger.</p>
+ <div class="scroll"><table class="list"><thead><tr><th>Zone</th><th>Type</th><th class="n">Watt</th><th class="n">Hartslag</th><th class="n">RPE</th></tr></thead><tbody>${Z().map((z,i)=>`<tr><td><span class="zsw" style="background:var(--z${Math.min(7,i+1)})"></span><b>${z.z}</b></td><td>${esc(z.n)}</td><td class="n">${z.hi?(i===0?'< '+(z.hi):z.lo+'-'+z.hi):'> '+z.lo}</td><td class="n">${z.hh?(z.hl?z.hl+'-'+z.hh:'< '+z.hh):(z.hl?'> '+z.hl:'n.v.t.')}</td><td class="n">${esc(z.rpe)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="btns"><button class="btn alt" data-zones>Zones aanpassen</button></div>`;
+}
+let progSel=null;
+V.kracht=()=>{
+ const w=weekOf(todayS());const def=w<=4?'A':w<=8?'B':'C';const p=progSel||def;
+ let h=`<h2>Kracht en core</h2><p class="muted">Elke sessie start met 10 min opwarming: 5 min licht fietsen of roeien, dan 10 lunges, 10 squats en 10 hip hinges zonder gewicht. Het gewicht is goed als er na de laatste herhaling nog 2 tot 3 herhalingen in de tank zitten. Bij twijfel: eerst lichter.</p>
+ <div class="seg" role="group" aria-label="Programma">${['A','B','C','core','mob'].map(k=>`<button aria-pressed="${k===p}" data-prog="${k}">${PROG[k].n}</button>`).join('')}</div>
+ <p><b>${PROG[p].n}</b> · ${esc(PROG[p].wk)}${p==='C'?'. Onderhoud: kort, explosief en nooit later dan 3 dagen voor een koers.':''}</p>
+ <div class="exgrid">${PROG[p].ex.map(([k,v])=>exCard(k,v)).join('')}</div>`;
+ return h;
+};
+V.logboek=()=>{
+ const rows=Object.values(S.logs).filter(l=>l.done).sort((a,b)=>a.date<b.date?1:-1);
+ let h=`<h2>Logboek</h2><div class="btns" style="margin-top:0"><button class="btn" data-extra="${todayS()}">+ Training invullen</button><button class="btn alt" data-csv>Download als CSV</button><button class="btn alt" data-copy>Kopieer voor Claude</button>${STANDALONE?'<button class="btn alt" data-backup>Back-up maken</button><button class="btn alt" data-restore>Back-up terugzetten</button>':''}</div><div class="msg muted" id="logmsg"></div>${STANDALONE?'<p class="muted" style="font-size:14px">De gegevens staan alleen op deze iPhone. Maak af en toe een back-up, bijvoorbeeld elke zondag.</p>':''}`;
+ if(!rows.length)return h+`<div class="empty">Nog niets ingevuld. Na elke training: tik op "Invullen na training" bij de training van de dag, of lees de rit in vanaf de Garmin.</div>`;
+ h+=`<div class="scroll"><table class="list"><thead><tr><th>Datum</th><th>Training</th><th class="n">Duur</th><th class="n">Watt</th><th class="n">HS</th><th class="n">RPE</th></tr></thead><tbody>${rows.map(l=>{const s=SID[l.id];return `<tr data-log="${esc(l.id)}" style="cursor:pointer"><td>${fmtD(l.date)}</td><td>${esc(s?s.titel:l.titel||'Extra')}${l.note?`<br><span class="muted">${esc(l.note)}</span>`:''}</td><td class="n">${l.min?hm(l.min):''}</td><td class="n">${l.w??''}</td><td class="n">${l.hr??''}</td><td class="n">${l.rpe??''}</td></tr>`}).join('')}</tbody></table></div>`;
+ const days=Object.entries(S.days).sort((a,b)=>a[0]<b[0]?1:-1);
+ if(days.length)h+=`<h2>Ochtendchecks</h2><div class="scroll"><table class="list"><thead><tr><th>Datum</th><th class="n">Rust-HS</th><th class="n">Slaap</th><th class="n">Gewicht</th><th class="n">Gevoel</th></tr></thead><tbody>${days.map(([k,d])=>`<tr data-day="${k}" style="cursor:pointer"><td>${fmtD(k)}</td><td class="n">${d.rhr??''}</td><td class="n">${d.slaap!=null?r1(d.slaap)+' u':''}</td><td class="n">${d.kg!=null?r1(d.kg):''}</td><td class="n">${d.gev??''}</td></tr>`).join('')}</tbody></table></div>`;
+ return h;
+};
+
+/* ============ analyse ============ */
+function weekStats(){
+ const out=[];const t=todayS();const maxW=Math.max(11,...Object.values(S.logs).map(l=>weekOf(l.date)));
+ for(let w=1;w<=maxW;w++){const ss=SES.filter(s=>s.w===w);const logs=Object.values(S.logs).filter(l=>l.done&&weekOf(l.date)===w);
+  const plan=ss.reduce((a,s)=>a+s.min,0)/60;const doneH=logs.reduce((a,l)=>a+(l.min||0),0)/60;
+  const load=logs.reduce((a,l)=>a+(l.min&&l.rpe?l.min*Math.max(0,(l.rpe-6)*10/14):0),0);
+  out.push({w,plan,done:doneH,load,started:addD(START,(w-1)*7)<=t,n:logs.length})}
+ return out;
+}
+function rides(){return Object.values(S.logs).filter(l=>l.done&&l.w&&l.hr&&l.min>=45&&l.w<=zone('Z3').hi).sort((a,b)=>a.date<b.date?-1:1)}
+V.analyse=()=>{
+ const t=todayS();const past=SES.filter(s=>s.date<=t);const done=past.filter(s=>logOf(s.id)?.done);const kp=past.filter(s=>s.kern),kd=kp.filter(s=>logOf(s.id)?.done);
+ const R=rides();const ef=R.map(l=>({x:l.date,y:l.w/l.hr,l}));
+ let efTxt='Nog te weinig duurritten om de conditie te volgen';
+ if(ef.length>=4){const a=avg(ef.slice(0,3).map(p=>p.y)),b=avg(ef.slice(-3).map(p=>p.y));const ch=(b-a)/a*100;efTxt=ch>=1?`Thomas levert ${r1(ch)}% meer watt per hartslag dan bij de start`:ch<=-1?`Watt per hartslag ligt ${r1(-ch)}% lager dan bij de start`:'Watt per hartslag is stabiel sinds de start'}
+ const ws=weekStats();const lw=ws.filter(w=>w.started);const thisW=ws[weekOf(t)-1];
+ const rhr=Object.entries(S.days).filter(([k,v])=>v.rhr).sort((a,b)=>a[0]<b[0]?-1:1);
+ const avgRpeZ2=avg(R.filter(l=>l.rpe&&l.w<=zone('Z2').hi).map(l=>l.rpe));
+ const dec=Object.values(S.logs).filter(l=>l.dec!=null).sort((a,b)=>a.date<b.date?-1:1);
+ let h=`<h2 style="font-size:clamp(28px,7vw,40px)">${esc(efTxt)}</h2>
+ <p class="muted">Watt per hartslag bij duurritten (minstens 45 min, gemiddeld tot ${zone('Z3').hi} W). Stijgt die lijn, dan trapt Thomas hetzelfde vermogen met een lagere hartslag: het beste teken dat de basis groeit.</p>
+ <div class="leg"><span style="--c:var(--s1)">Punt: één rit · lijn: gemiddelde van de laatste 3 ritten</span></div><div class="chart" id="cEF"></div>
+ <div class="tiles">
+  <div class="tile"><div class="v">${done.length}/${past.length}</div><div class="l">trainingen gedaan tot vandaag</div></div>
+  <div class="tile"><div class="v">${kd.length}/${kp.length}</div><div class="l">kerntrainingen gedaan</div></div>
+  <div class="tile"><div class="v">${thisW?r1(thisW.done):'0'} u</div><div class="l">deze week, gepland ${thisW?r1(thisW.plan):'-'} u</div></div>
+  <div class="tile"><div class="v">${rhr.length?rhr.at(-1)[1].rhr:'-'}</div><div class="l">laatste rusthartslag (bpm)</div></div>
+ </div>
+ <h2>Wat valt op</h2><ul class="insights">${insights({past,done,kp,kd,ef,ws,rhr,avgRpeZ2,dec}).map(x=>`<li>${x}</li>`).join('')}</ul>
+ <h2>Uren per week: gedaan tegenover gepland</h2><div class="leg"><span style="--c:var(--s1)">Gedaan</span><span style="--c:var(--line)">Gepland</span></div><div class="chart" id="cHrs"></div>
+ <h2>Trainingsbelasting per week</h2><p class="muted">Duur x zwaarte (RPE). Meer dan 30% boven het gemiddelde van de vorige weken verhoogt het risico op overbelasting.</p><div class="chart" id="cLoad"></div>
+ <h2>Rusthartslag 's ochtends</h2><p class="muted">5 of meer slagen boven normaal: die dag alleen Z1 of rust.</p><div class="chart" id="cRHR"></div>
+ <h2>Lactaatcurve</h2><p class="muted">Test van 14 november 2026 tegenover de nieuwe test van week 8. Schuift de curve naar rechts, dan haalt Thomas meer watt bij hetzelfde lactaat.</p><div class="leg"><span style="--c:var(--ink2)">14 nov 2026</span><span style="--c:var(--s1)">Nieuwe test</span></div><div class="chart" id="cLac"></div>
+ <h2>Kracht: gewicht per oefening</h2><div class="leg" id="kLeg"></div><div class="chart" id="cKr"></div>
+ ${zonesTable()}`;
+ return h;
+};
+function insights(o){
+ const L=[];const pct=o.past.length?Math.round(o.done.length/o.past.length*100):null;
+ if(!o.past.length)L.push('Het schema start op maandag 21 december. Vul na elke training de gegevens in, dan verschijnen hier de eerste conclusies.');
+ else L.push(`${o.done.length} van ${o.past.length} geplande trainingen zijn ingevuld (${pct}%), en ${o.kd.length} van ${o.kp.length} kerntrainingen.${o.kd.length<o.kp.length?' De kerntrainingen gaan voor: liever een donderdag of kracht schrappen.':''}`);
+ if(o.ef.length>=4){const a=avg(o.ef.slice(0,3).map(p=>p.y)),b=avg(o.ef.slice(-3).map(p=>p.y));L.push(`Bij duurritten: ${r1(a*100)/100>0?'':''}gemiddeld ${(a).toFixed(2).replace('.',',')} W per slag bij de eerste drie ritten, ${(b).toFixed(2).replace('.',',')} W per slag bij de laatste drie.`)}
+ const lw=o.ws.filter(w=>w.started&&w.load>0);
+ if(lw.length>=3){const last=lw.at(-1),prev=avg(lw.slice(-4,-1).map(w=>w.load));const r=last.load/prev;if(r>1.3)L.push(`<b>Let op:</b> de belasting in week ${last.w} ligt ${Math.round((r-1)*100)}% boven het gemiddelde van de weken ervoor. Bewaak slaap en rusthartslag.`);else L.push(`De belasting in week ${last.w} ligt in lijn met de vorige weken (${Math.round(r*100)}%).`)}
+ if(o.avgRpeZ2!=null&&o.avgRpeZ2>13)L.push(`Duurritten in Z2 voelen zwaarder dan bedoeld (gemiddeld RPE ${r1(o.avgRpeZ2)}, doel 10-12). Mogelijk vermoeidheid, warmte op de rollen of te hoge zones.`);
+ if(o.rhr.length>=4){const vals=o.rhr.map(x=>x[1].rhr);const last=vals.at(-1),base=avg(vals.slice(-8,-1));L.push(last>=base+5?`<b>Rusthartslag ${last} bpm</b> ligt ${Math.round(last-base)} slagen boven normaal: vandaag alleen Z1 of rust.`:`Rusthartslag is normaal (${last} bpm, gemiddeld ${Math.round(base)}).`)}
+ if(o.dec.length){const d=o.dec.at(-1);L.push(`Laatste ingelezen rit (${fmtD(d.date)}): ontkoppeling ${r1(d.dec)}%. ${d.dec<5?'Onder 5%: de hartslag bleef netjes bij het vermogen, de basis houdt die duur goed vol.':'Boven 5%: de hartslag liep in de tweede helft weg. Normaal bij een lange of warme rit; blijft het zo, dan is de basis voor die duur nog niet stevig genoeg.'}`)}
+ const lac=S.logs['w4-wo'];if(lac?.done&&(lac.lac2??lac.lac1)!=null){const v=lac.lac2??lac.lac1;L.push(`Lactaatcontrole week 4: ${r1(v)} mmol/l bij 125 W. ${v<2?'Onder 2,0 en stabiel: de basis groeit, schema gewoon volgen.':v>2.5?'Boven 2,5: vervang in week 5 en 6 telkens een Z4-blok door 30 min extra Z2.':'Tussen 2,0 en 2,5: schema volgen en de hartslag bij duurritten goed bewaken.'}`)}
+ return L;
+}
+
+/* ============ grafieken ============ */
+const tt=(el)=>{let d=el.querySelector('.tt');if(!d){d=document.createElement('div');d.className='tt';el.appendChild(d)}return d};
+function axisY(min,max,n=4){const st=(max-min)/n;const p=10**Math.floor(Math.log10(st));const s=[1,2,2.5,5,10].map(m=>m*p).find(m=>m>=st);const lo=Math.floor(min/s)*s,hi=Math.ceil(max/s)*s;const t=[];for(let v=lo;v<=hi+1e-9;v+=s)t.push(+v.toFixed(6));return{lo,hi,t}}
+function chart(el,cfg){
+ if(!el)return;
+ const draw=()=>{
+  const W=el.clientWidth||320,H=cfg.h||220,m={l:44,r:14,t:14,b:30};
+  const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  if(!cfg.empty&&cfg.n===0){el.innerHTML=`<div class="empty">${cfg.emptyTxt}</div>`;return}
+  const Y=axisY(cfg.ymin,cfg.ymax);const y=v=>m.t+ih-(v-Y.lo)/(Y.hi-Y.lo)*ih;
+  const x=cfg.xscale(iw,m.l);
+  let s=`<svg height="${H}" viewBox="0 0 ${W} ${H}"><g class="axis">${Y.t.map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${cfg.yfmt?cfg.yfmt(v):v}</text>`).join('')}${cfg.xticks(x,H-8)}</g>${cfg.marks(x,y,ih,m)}</svg>`;
+  el.innerHTML=s;const T=tt(el);
+  const svg=el.querySelector('svg');
+  const mv=e=>{const r=svg.getBoundingClientRect();const px=e.clientX-r.left;const hit=cfg.hit(px,x,y);if(!hit){T.style.display='none';return}T.innerHTML=hit.html;T.style.display='block';T.style.left=Math.min(Math.max(hit.x,70),W-70)+'px';T.style.top=hit.y+'px'};
+  svg.addEventListener('pointermove',mv);svg.addEventListener('pointerdown',mv);svg.addEventListener('pointerleave',()=>T.style.display='none');
+ };
+ draw();if(!el._ro){el._ro=new ResizeObserver(()=>draw());el._ro.observe(el)}else el._draw=draw;
+}
+const dnum=s=>(pd(s)-pd(START))/864e5;
+function timeX(dates){const a=dates.map(dnum);let lo=Math.min(0,...a),hi=Math.max(76,...a);return(iw,l)=>v=>l+(v-lo)/(hi-lo)*iw}
+function dateTicks(x,yy){const t=[0,14,28,42,56,70];return t.map(d=>{const s=addD(START,d);return `<text x="${x(d)}" y="${yy}" text-anchor="middle">${fmtD(s)}</text>`}).join('')}
+function drawCharts(){
+ const R=rides();
+ const ef=R.map(l=>({d:dnum(l.date),y:l.w/l.hr,l}));
+ chart($('#cEF'),{n:ef.length,emptyTxt:'Vul na een duurrit gemiddeld vermogen en gemiddelde hartslag in (of lees de Garmin-rit in). Vanaf de eerste rit verschijnt hier de lijn.',ymin:ef.length?Math.min(...ef.map(p=>p.y))-.05:.5,ymax:ef.length?Math.max(...ef.map(p=>p.y))+.05:1,yfmt:v=>v.toFixed(2).replace('.',','),h:240,
+  xscale:timeX(R.map(l=>l.date)),xticks:dateTicks,
+  marks:(x,y)=>{const tr=ef.map((p,i)=>{const w=ef.slice(Math.max(0,i-2),i+1);return{d:p.d,y:avg(w.map(q=>q.y))}});
+   return `${tr.length>1?`<polyline fill="none" stroke="var(--s1)" stroke-width="2.5" points="${tr.map(p=>x(p.d)+','+y(p.y)).join(' ')}"/>`:''}${ef.map(p=>`<circle cx="${x(p.d)}" cy="${y(p.y)}" r="5" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"/>`).join('')}`},
+  hit:(px,x,y)=>{let b=null,bd=1e9;ef.forEach(p=>{const d=Math.abs(x(p.d)-px);if(d<bd){bd=d;b=p}});if(!b||bd>40)return null;return{x:x(b.d),y:y(b.y),html:`${fmtD(b.l.date)} · ${(b.y).toFixed(2).replace('.',',')} W/slag<br>${b.l.w} W bij ${b.l.hr} bpm · ${hm(b.l.min)}`}}});
+ const ws=weekStats().filter(w=>w.w<=Math.max(11,weekOf(todayS())));
+ const bx=(iw,l)=>i=>l+(i+.5)*iw/ws.length;
+ const bw=()=>Math.max(6,Math.min(36,($('#cHrs').clientWidth-60)/ws.length*.6));
+ chart($('#cHrs'),{n:1,ymin:0,ymax:Math.max(9,...ws.map(w=>w.done)),xscale:bx,xticks:(x,yy)=>ws.map((w,i)=>`<text x="${x(i)}" y="${yy}" text-anchor="middle">${w.w}</text>`).join(''),yfmt:v=>v+' u',
+  marks:(x,y,ih,m)=>{const b=bw();return ws.map((w,i)=>`<rect x="${x(i)-b/2}" y="${y(w.plan)}" width="${b}" height="${y(0)-y(w.plan)}" rx="4" fill="none" stroke="var(--ink2)" stroke-dasharray="3 3"/>${w.done?`<rect x="${x(i)-b/2+3}" y="${y(w.done)}" width="${b-6}" height="${y(0)-y(w.done)}" rx="4" fill="var(--s1)"/>`:''}`).join('')},
+  hit:(px,x,y)=>{const i=ws.findIndex((w,i)=>Math.abs(x(i)-px)<bw());if(i<0)return null;const w=ws[i];return{x:x(i),y:y(Math.max(w.plan,w.done)),html:`Week ${w.w}: ${r1(w.done)} u gedaan, ${r1(w.plan)} u gepland`}}});
+ chart($('#cLoad'),{n:ws.filter(w=>w.load).length,emptyTxt:'Verschijnt zodra trainingen met duur en RPE ingevuld zijn.',ymin:0,ymax:Math.max(100,...ws.map(w=>w.load)),xscale:bx,xticks:(x,yy)=>ws.map((w,i)=>`<text x="${x(i)}" y="${yy}" text-anchor="middle">${w.w}</text>`).join(''),
+  marks:(x,y)=>{const b=bw();return ws.map((w,i)=>{const prev=avg(ws.slice(Math.max(0,i-3),i).filter(q=>q.load).map(q=>q.load));const hot=prev&&w.load>prev*1.3;return w.load?`<rect x="${x(i)-b/2}" y="${y(w.load)}" width="${b}" height="${y(0)-y(w.load)}" rx="4" fill="${hot?'var(--warn)':'var(--s1)'}"/>${hot?`<text x="${x(i)}" y="${y(w.load)-6}" text-anchor="middle" font-size="12" fill="var(--warn)">+${Math.round((w.load/prev-1)*100)}%</text>`:''}`:''}).join('')},
+  hit:(px,x,y)=>{const i=ws.findIndex((w,i)=>Math.abs(x(i)-px)<bw());if(i<0||!ws[i].load)return null;return{x:x(i),y:y(ws[i].load),html:`Week ${ws[i].w}: belasting ${Math.round(ws[i].load)}`}}});
+ const rh=Object.entries(S.days).filter(([k,v])=>v.rhr).sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>({d:dnum(k),y:v.rhr,k}));
+ chart($('#cRHR'),{n:rh.length,emptyTxt:'Vul elke ochtend de rusthartslag in bij de ochtendcheck.',ymin:rh.length?Math.min(...rh.map(p=>p.y))-3:40,ymax:rh.length?Math.max(...rh.map(p=>p.y))+3:70,xscale:timeX(rh.map(p=>p.k)),xticks:dateTicks,
+  marks:(x,y)=>{const base=rh.map((p,i)=>{const w=rh.slice(Math.max(0,i-7),i);return w.length>=3?avg(w.map(q=>q.y)):null});
+   return `<polyline fill="none" stroke="var(--s1)" stroke-width="2" points="${rh.map(p=>x(p.d)+','+y(p.y)).join(' ')}"/>${rh.map((p,i)=>{const hi=base[i]!=null&&p.y>=base[i]+5;return `<circle cx="${x(p.d)}" cy="${y(p.y)}" r="${hi?6:4}" fill="${hi?'var(--bad)':'var(--s1)'}" stroke="var(--bg)" stroke-width="2"/>`}).join('')}`},
+  hit:(px,x,y)=>{let b=null,bd=1e9;rh.forEach(p=>{const d=Math.abs(x(p.d)-px);if(d<bd){bd=d;b=p}});if(!b||bd>30)return null;return{x:x(b.d),y:y(b.y),html:`${fmtD(b.k)}: ${b.y} bpm`}}});
+ const T=S.logs['w8-do']?.stages?.filter(s=>s.lac!=null)||[];
+ const nov=NOV.stages.map(s=>({w:s[0],lac:s[2]}));
+ const allL=[...nov,...T];
+ chart($('#cLac'),{n:1,ymin:0,ymax:Math.max(11,...allL.map(p=>p.lac)),xscale:(iw,l)=>v=>l+(v-40)/(Math.max(240,...allL.map(p=>p.w))+20-40)*iw,
+  xticks:(x,yy)=>[60,120,180,240].map(v=>`<text x="${x(v)}" y="${yy}" text-anchor="middle">${v} W</text>`).join(''),
+  marks:(x,y)=>{const line=(a,c,dash)=>a.length?`<polyline fill="none" stroke="${c}" stroke-width="2" ${dash?'stroke-dasharray="4 4"':''} points="${a.map(p=>x(p.w)+','+y(p.lac)).join(' ')}"/>${a.map(p=>`<circle cx="${x(p.w)}" cy="${y(p.lac)}" r="4" fill="${c}"/>`).join('')}`:'';
+   return `<line x1="${x(40)}" x2="${x(260)}" y1="${y(4)}" y2="${y(4)}" stroke="var(--ink2)" stroke-dasharray="2 4"/><text x="${x(40)+4}" y="${y(4)-4}" font-size="12" fill="var(--ink2)">4 mmol/l</text>${line(nov,'var(--ink2)',1)}${line(T,'var(--s1)')}`},
+  hit:(px,x,y)=>{let b=null,bd=1e9,src='';[[nov,'14 nov'],[T,'Nieuwe test']].forEach(([a,n])=>a.forEach(p=>{const d=Math.abs(x(p.w)-px);if(d<bd){bd=d;b=p;src=n}}));if(!b||bd>25)return null;return{x:x(b.w),y:y(b.lac),html:`${src}: ${b.w} W · ${r1(b.lac)} mmol/l`}}});
+ const kr=Object.values(S.logs).filter(l=>l.done&&l.kg).sort((a,b)=>a.date<b.date?-1:1);
+ const ser=[['goblet','var(--s1)'],['rdl','var(--s2)']].map(([k,c])=>({k,c,p:kr.filter(l=>num(l.kg[k])).map(l=>({d:dnum(l.date),y:num(l.kg[k]),date:l.date}))}));
+ $('#kLeg').innerHTML=ser.map(s=>`<span style="--c:${s.c}">${EX[s.k].n}</span>`).join('');
+ const ally=ser.flatMap(s=>s.p.map(p=>p.y));
+ chart($('#cKr'),{n:ally.length,emptyTxt:'Vul bij een krachtsessie het gebruikte gewicht in om de vooruitgang te zien.',ymin:0,ymax:Math.max(10,...ally)+2,yfmt:v=>v+' kg',xscale:timeX(kr.map(l=>l.date)),xticks:dateTicks,
+  marks:(x,y)=>ser.map(s=>s.p.length?`<polyline fill="none" stroke="${s.c}" stroke-width="2" points="${s.p.map(p=>x(p.d)+','+y(p.y)).join(' ')}"/>${s.p.map(p=>`<circle cx="${x(p.d)}" cy="${y(p.y)}" r="4" fill="${s.c}" stroke="var(--bg)" stroke-width="2"/>`).join('')}`:'').join(''),
+  hit:(px,x,y)=>{let b=null,bd=1e9,n='';ser.forEach(s=>s.p.forEach(p=>{const d=Math.abs(x(p.d)-px);if(d<bd){bd=d;b=p;n=EX[s.k].n}}));if(!b||bd>25)return null;return{x:x(b.d),y:y(b.y),html:`${fmtD(b.date)} · ${n}: ${r1(b.y)} kg`}}});
+}
+
+/* ============ formulieren ============ */
+const dlg=$('#dlg');
+let formCtx=null;
+function fld(id,lbl,val,type='number',extra=''){return `<label class="f">${lbl}<input id="${id}" name="${id}" type="${type}" inputmode="${type==='number'?'decimal':'text'}" value="${esc(val??'')}" ${extra}></label>`}
+function openLog(id,date){
+ const s=SID[id];const L=S.logs[id]||{};const isK=s?.prog||L.soort==='kracht'||L.soort==='core';const isTest=s?.extra==='test';const isLac=s?.extra==='lac';
+ formCtx={kind:'log',id,date:L.date||s?.date||date};
+ let h=`<div class="dh"><h3>${esc(s?s.titel:(L.titel||'Extra training'))}</h3><button type="button" class="ib" data-close aria-label="Sluiten">×</button></div><form id="lf">`;
+ if(!s)h+=`<div class="grid2">${fld('f_titel','Naam training',L.titel||'','text')}<label class="f">Soort<select id="f_soort"><option value="fiets">Fiets</option><option value="kracht" ${L.soort==='kracht'?'selected':''}>Kracht</option><option value="core" ${L.soort==='core'?'selected':''}>Core</option><option value="koers" ${L.soort==='koers'?'selected':''}>Koers</option><option value="ander" ${L.soort==='ander'?'selected':''}>Ander</option></select></label>${fld('f_date','Datum',formCtx.date,'date')}</div>`;
+ if(!isK)h+=`<div class="fs" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn alt" data-fitin>Rit inlezen van Garmin (.fit)</button><span class="muted" style="font-size:14px;flex:1 1 200px">Vult duur, vermogen, hartslag en cadans automatisch in.</span><div class="msg" id="fitmsg" style="flex-basis:100%"></div></div>`;
+ h+=`<div class="grid2">${fld('f_min','Duur (min)',L.min!=null?Math.round(L.min):'')}${!isK?fld('f_km','Afstand (km)',L.km!=null?r1(L.km):'')+fld('f_w','Gem. vermogen (W)',L.w)+fld('f_np','Genormaliseerd (W)',L.np)+fld('f_hr','Gem. hartslag',L.hr)+fld('f_hrmax','Max. hartslag',L.hrmax)+fld('f_cad','Gem. cadans (rpm)',L.cad):''}</div>`;
+ h+=`<label class="f" style="margin-top:12px">Zwaarte (RPE 6-20)<div class="rpe"><input id="f_rpe" type="range" min="6" max="20" value="${L.rpe||12}"><output id="o_rpe">${L.rpe||12}</output></div><span id="rpeL" class="muted" style="font-weight:400"></span></label>`;
+ h+=`<label class="f" style="margin-top:12px">Benen<select id="f_ben"><option value="">-</option>${['Heel zwaar','Zwaar','Normaal','Goed','Super'].map((v,i)=>`<option value="${i+1}" ${L.ben==i+1?'selected':''}>${v}</option>`).join('')}</select></label>`;
+ if(isLac)h+=`<fieldset class="fs"><legend>Lactaatcontrole bij 125 W</legend><div class="grid2">${fld('f_lac1','Lactaat na 10 min',L.lac1!=null?r1(L.lac1):'')}${fld('f_hr1','Hartslag min 10',L.hr1)}${fld('f_lac2','Lactaat na 20 min',L.lac2!=null?r1(L.lac2):'')}${fld('f_hr2','Hartslag min 20',L.hr2)}</div></fieldset>`;
+ else if(!isK&&!isTest)h+=`<div class="grid2" style="margin-top:12px">${fld('f_lac','Lactaat (mmol/l, optioneel)',L.lac!=null?r1(L.lac):'')}</div>`;
+ if(isTest){const st=L.stages||[];h+=`<fieldset class="fs"><legend>Lactaattest per trap</legend><div class="scroll"><table class="list ztab"><thead><tr><th>Watt</th><th>HS</th><th>Lactaat</th><th>rpm</th></tr></thead><tbody>${[60,90,120,150,180,210,240,270,300].map((w,i)=>{const r=st.find(x=>x.w===w)||{};return `<tr><td><b>${w}</b></td><td><input id="t_hr_${w}" type="number" inputmode="numeric" value="${r.hr??''}" aria-label="Hartslag ${w} W"></td><td><input id="t_lac_${w}" type="text" inputmode="decimal" value="${r.lac!=null?r1(r.lac):''}" aria-label="Lactaat ${w} W"></td><td><input id="t_cad_${w}" type="number" inputmode="numeric" value="${r.cad??''}" aria-label="Cadans ${w} W"></td></tr>`}).join('')}</tbody></table></div><p class="muted" style="font-size:14px">Na het bewaren berekent de app de nieuwe drempels. Zones bijwerken doe je via Schema › Zones aanpassen.</p>${L.aet?`<p><b>Berekend:</b> aerobe drempel ${L.aet} W, anaerobe drempel ${L.ant} W.</p>`:''}</fieldset>`}
+ if(isK){const p=s?PROG[s.prog.replace('-','')]:PROG.A;const ks=p.ex.map(e=>e[0]).filter(k=>WEIGHTED.includes(k));if(ks.length)h+=`<fieldset class="fs"><legend>Gewicht (kg per hand of kettlebell)</legend><div class="grid2">${ks.map(k=>fld('kg_'+k,EX[k].n,L.kg?.[k]??'')).join('')}</div></fieldset>`}
+ h+=`<label class="f" style="margin-top:12px">Notities<textarea id="f_note">${esc(L.note||'')}</textarea></label>
+ <div class="btns"><button class="btn" type="submit">Bewaren als gedaan</button>${S.logs[id]?`<button type="button" class="btn alt" data-delask>Wissen</button>`:''}<button type="button" class="btn alt" data-close>Annuleren</button></div><div class="msg" id="fmsg"></div></form>`;
+ dlg.innerHTML=h;dlg.showModal();
+ const rp=$('#f_rpe'),o=$('#o_rpe');const rl=()=>{o.textContent=rp.value;$('#rpeL').textContent=rpeTxt(+rp.value)};rp.addEventListener('input',rl);rl();
+ if(formCtx.fit){applyFit(formCtx.fit)}
+}
+const rpeTxt=v=>v<=8?'Zeer licht':v<=10?'Licht':v<=12?'Vrij licht, kan praten (Z2)':v<=14?'Wat zwaar':v<=16?'Zwaar':v<=18?'Zeer zwaar':'Maximaal';
+function applyFit(r){
+ const set=(id,v)=>{const e=$('#'+id);if(e&&v!=null)e.value=v};
+ set('f_min',r.min!=null?Math.round(r.min):null);set('f_km',r.km!=null?r1(r.km):null);set('f_w',r.w);set('f_np',r.np);set('f_hr',r.hr);set('f_hrmax',r.hrmax);set('f_cad',r.cad);
+ formCtx.fit=r;
+ const m=$('#fitmsg');if(m)m.textContent=`Ingelezen${r.date?' (rit van '+fmtD(r.date)+')':''}.${r.dec!=null?' Ontkoppeling '+r1(r.dec)+'%.':''}${r.tiz?' Tijd per zone: '+r.tiz.map((v,i)=>v?Z()[i].z+' '+v+'%':'').filter(Boolean).join(', ')+'.':''}`;
+}
+function openDay(date){
+ const d=S.days[date]||{};formCtx={kind:'day',date};
+ dlg.innerHTML=`<div class="dh"><h3>Ochtendcheck ${fmtD(date)}</h3><button type="button" class="ib" data-close aria-label="Sluiten">×</button></div><form id="df"><div class="grid2">${fld('d_rhr','Rusthartslag (bpm)',d.rhr)}${fld('d_slaap','Slaap (uren)',d.slaap!=null?r1(d.slaap):'')}${fld('d_kg','Gewicht (kg)',d.kg!=null?r1(d.kg):'')}<label class="f">Gevoel<select id="d_gev"><option value="">-</option>${['Ziek of heel moe','Moe','Normaal','Fris','Super'].map((v,i)=>`<option value="${i+1}" ${d.gev==i+1?'selected':''}>${i+1}. ${v}</option>`).join('')}</select></label></div>
+ <label class="f" style="margin-top:12px">Notitie (pijntjes, ziek, school)<textarea id="d_note">${esc(d.note||'')}</textarea></label>
+ <div class="btns"><button class="btn" type="submit">Bewaren</button>${S.days[date]?'<button type="button" class="btn alt" data-delask>Wissen</button>':''}<button type="button" class="btn alt" data-close>Annuleren</button></div></form>`;
+ dlg.showModal();
+}
+function openZones(){
+ formCtx={kind:'zones'};const t=S.logs['w8-do'];
+ dlg.innerHTML=`<div class="dh"><h3>Zones aanpassen</h3><button type="button" class="ib" data-close aria-label="Sluiten">×</button></div><form id="zf">
+ <p class="muted">Na de lactaattest van week 8: vul de nieuwe drempels in en tik op "Bereken". De hartslag per zone neem je over uit de test. Alle trainingen en .fit-bestanden gebruiken daarna de nieuwe zones.</p>
+ <div class="grid2">${fld('z_aet','Aerobe drempel (W)',t?.aet||'')}${fld('z_ant','Anaerobe drempel (W)',t?.ant||'')}</div><div class="btns"><button type="button" class="btn alt" data-zcalc>Bereken wattzones</button></div>
+ <div class="scroll" style="margin-top:12px"><table class="list ztab"><thead><tr><th>Zone</th><th>W van</th><th>W tot</th><th>HS van</th><th>HS tot</th></tr></thead><tbody>${Z().map((z,i)=>`<tr><td><b>${z.z}</b></td><td><input id="zl${i}" type="number" inputmode="numeric" value="${z.lo}"></td><td><input id="zh${i}" type="number" inputmode="numeric" value="${z.hi||''}"></td><td><input id="zhl${i}" type="number" inputmode="numeric" value="${z.hl||''}"></td><td><input id="zhh${i}" type="number" inputmode="numeric" value="${z.hh||''}"></td></tr>`).join('')}</tbody></table></div>
+ <div class="btns"><button class="btn" type="submit">Bewaren</button><button type="button" class="btn alt" data-zreset>Terug naar test 14 nov</button><button type="button" class="btn alt" data-close>Annuleren</button></div><div class="msg" id="zmsg"></div></form>`;
+ dlg.showModal();
+}
+function thresholds(stages){
+ const a=stages.filter(s=>s.lac!=null).sort((x,y)=>x.w-y.w);const at=v=>{for(let i=1;i<a.length;i++)if(a[i].lac>=v&&a[i-1].lac<v)return Math.round(a[i-1].w+(v-a[i-1].lac)/(a[i].lac-a[i-1].lac)*(a[i].w-a[i-1].w));return null};
+ return{aet:at(2),ant:at(4)};
+}
+function hrAt(stages,w){const a=stages.filter(s=>s.hr).sort((x,y)=>x.w-y.w);for(let i=1;i<a.length;i++)if(a[i].w>=w)return Math.round(a[i-1].hr+(w-a[i-1].w)/(a[i].w-a[i-1].w)*(a[i].hr-a[i-1].hr));return null}
+
+/* ============ export ============ */
+function csv(){
+ const cols=['datum','week','training','soort','duur_min','afstand_km','gem_watt','np_watt','gem_hs','max_hs','cadans','rpe','benen','lactaat','ontkoppeling_pct','notities'];
+ const q=v=>{v=v??'';v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const rows=Object.values(S.logs).filter(l=>l.done).sort((a,b)=>a.date<b.date?-1:1).map(l=>{const s=SID[l.id];return[l.date,weekOf(l.date),s?s.titel:l.titel,s?s.soort:l.soort,l.min!=null?Math.round(l.min):'',l.km!=null?r1(l.km):'',l.w,l.np,l.hr,l.hrmax,l.cad,l.rpe,l.ben,r1(l.lac2??l.lac),r1(l.dec),l.note].map(q).join(';')});
+ const d=Object.entries(S.days).sort().map(([k,v])=>[k,v.rhr,r1(v.slaap),r1(v.kg),v.gev,v.note].map(q).join(';'));
+ return '\ufeff'+cols.join(';')+'\n'+rows.join('\n')+'\n\nochtendcheck\ndatum;rusthartslag;slaap_u;gewicht_kg;gevoel;notitie\n'+d.join('\n');
+}
+
+/* ============ routing en events ============ */
+const VIEWS=['vandaag','schema','kracht','logboek','analyse'];
+function route(){const h=location.hash.slice(1);return VIEWS.includes(h)?h:'vandaag'}
+function render(scroll=true){
+ const v=route();$('#view').innerHTML=V[v]();
+ document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));
+ if(v==='analyse')drawCharts();
+ if(scroll)window.scrollTo(0,0);
+}
+addEventListener('hashchange',()=>render());
+addEventListener('claude:export',e=>e.detail?.setRows?.('#view',Object.values(S.logs).filter(l=>l.done).map(l=>({Datum:l.date,Training:SID[l.id]?.titel||l.titel||'Extra',Duur:l.min?hm(l.min):'',Watt:l.w??'',Hartslag:l.hr??'',RPE:l.rpe??'',Notities:l.note||''}))));
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button,a,tr');if(!b)return;const d=b.dataset;
+ if(d.nav){cur=addD(cur,+d.nav);render(false)}
+ else if('today' in d){cur=todayS();render(false)}
+ else if(d.go){e.preventDefault();cur=d.go;if(location.hash!=='#vandaag')location.hash='vandaag';else render()}
+ else if(d.prog&&b.tagName==='BUTTON'){progSel=d.prog;render(false)}
+ else if(d.prog){progSel=d.prog}
+ else if(d.log){openLog(d.log,cur)}
+ else if(d.day){openDay(d.day)}
+ else if(d.extra){const id='x'+Date.now().toString(36);openLog(id,d.extra)}
+ else if(d.fit){const s=SID[d.fit];const f=fitWorkout(wktName(s),s.steps);if(STANDALONE)download(fitName(s),f,b,'.fit-bestand klaar. Zet het via USB in de map Garmin/NewFiles van de Edge.');else download(fitName(s).replace('.fit','.zip'),zip([{name:fitName(s),data:f}]),b,'Bewaard. Pak de zip uit en zet het .fit-bestand op de Garmin.')}
+ else if(d.fitweek){const ss=SES.filter(s=>s.w==d.fitweek&&s.steps);download(`Thomas_week${d.fitweek}_workouts.zip`,zip(ss.map(s=>({name:fitName(s),data:fitWorkout(wktName(s),s.steps)}))),b)}
+ else if('csv' in d){download('trainingen_thomas.csv',csv(),b,'CSV klaar.')}
+ else if('backup' in d){download('backup_trainingen_'+todayS()+'.json',JSON.stringify({app:'thomas-training',v:1,logs:S.logs,days:S.days,zones:S.zones}),b,'Back-up klaar. Bewaar hem in Bestanden of iCloud Drive.')}
+ else if('restore' in d){$('#bkIn').click()}
+ else if('copy' in d){const txt='Trainingsgegevens Thomas (CSV, ; gescheiden)\n'+csv().slice(1);try{await navigator.clipboard.writeText(txt);$('#logmsg').textContent='Gekopieerd. Plak het in een gesprek met Claude voor een analyse.'}catch(err){$('#logmsg').textContent='Kopiëren lukte niet.'}}
+ else if('close' in d){dlg.close()}
+ else if('delask' in d){if(b.dataset.sure){const c=formCtx;if(c.kind==='log')await del('trainingen',c.id);else await del('dagen',c.date);dlg.close();render(false)}else{b.dataset.sure=1;b.textContent='Zeker? Tik nogmaals';b.style.background='var(--bad)';b.style.color='#fff'}}
+ else if('fitin' in d){$('#fitIn').click()}
+ else if('zones' in d){openZones()}
+ else if('zcalc' in d){const aet=num($('#z_aet').value),ant=num($('#z_ant').value);if(!aet||!ant){$('#zmsg').textContent='Vul beide drempels in.';return}
+  const pc=[[0,.7*aet],[.7*aet,.9*aet],[.9*aet,1.05*aet],[1.05*aet,.95*ant],[.95*ant,1.07*ant],[1.07*ant,1.4*ant],[1.4*ant,null]];
+  const st=S.logs['w8-do']?.stages||[];
+  pc.forEach(([lo,hi],i)=>{$('#zl'+i).value=i===0?60:Math.round(lo)+1;$('#zh'+i).value=hi?Math.round(hi):Math.round(lo*2.1);if(st.length){const a=hrAt(st,i===0?0:lo),bb=hi?hrAt(st,hi):null;if(i>0&&a)$('#zhl'+i).value=a+1;if(bb)$('#zhh'+i).value=bb}});
+  $('#zl7').value=+$('#zh6').value+1;$('#zmsg').textContent='Wattzones berekend. Controleer de hartslag en tik op Bewaren.'}
+ else if('zreset' in d){await saveZones(null);dlg.close();render(false)}
+});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{formCtx=null});
+
+$('#fitIn').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('#fitmsg');
+ try{const r=parseFit(await f.arrayBuffer());applyFit(r)}catch(err){if(m)m.textContent='Dit bestand kon niet gelezen worden. Gebruik het originele .fit-bestand (in Garmin Connect: Exporteer origineel, en pak het zip-bestand uit).'}
+});
+
+dlg.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target;const c=formCtx;if(!c)return;
+ const v=id=>{const el=$('#'+id);return el?el.value:''};
+ if(f.id==='lf'){
+  const s=SID[c.id];const o={id:c.id,date:s?s.date:(v('f_date')||c.date),done:true,saved:new Date().toISOString()};
+  if(!s){o.extra=true;o.titel=v('f_titel')||'Extra training';o.soort=v('f_soort')}
+  const n=(k,id)=>{const x=num(v(id));if(x!=null)o[k]=x};
+  n('min','f_min');n('km','f_km');n('w','f_w');n('np','f_np');n('hr','f_hr');n('hrmax','f_hrmax');n('cad','f_cad');n('rpe','f_rpe');n('ben','f_ben');n('lac','f_lac');n('lac1','f_lac1');n('lac2','f_lac2');n('hr1','f_hr1');n('hr2','f_hr2');
+  const note=v('f_note').trim();if(note)o.note=note;
+  const fr=c.fit||S.logs[c.id]||{};if(fr.dec!=null)o.dec=fr.dec;if(fr.tiz)o.tiz=fr.tiz;
+  if(s?.extra==='test'){o.stages=[60,90,120,150,180,210,240,270,300].map(w=>({w,hr:num(v('t_hr_'+w)),lac:num(v('t_lac_'+w)),cad:num(v('t_cad_'+w))})).filter(x=>x.hr!=null||x.lac!=null);const th=thresholds(o.stages);if(th.aet)o.aet=th.aet;if(th.ant)o.ant=th.ant}
+  const kg={};document.querySelectorAll('[id^=kg_]').forEach(el=>{const x=num(el.value);if(x!=null)kg[el.id.slice(3)]=x});if(Object.keys(kg).length)o.kg=kg;
+  await save('trainingen',c.id,o);
+ }else if(f.id==='df'){
+  const o={};[['rhr','d_rhr'],['slaap','d_slaap'],['kg','d_kg'],['gev','d_gev']].forEach(([k,id])=>{const x=num(v(id));if(x!=null)o[k]=x});const note=v('d_note').trim();if(note)o.note=note;
+  await save('dagen',c.date,o);
+ }else if(f.id==='zf'){
+  const z=DEFZ.map((d,i)=>({...d,lo:num(v('zl'+i))??d.lo,hi:num(v('zh'+i))??0,hl:num(v('zhl'+i))??0,hh:num(v('zhh'+i))??0}));
+  await saveZones(z);
+ }
+ dlg.close();render(false);
+});
+
+/* herstellen na een nieuwe versie */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({cur,progSel,form:formCtx&&dlg.open?{...formCtx,vals:[...dlg.querySelectorAll('input,select,textarea')].filter(x=>x.id&&x.type!=='file').map(x=>[x.id,x.value])}:null}));
+function start(d){
+ if(d?.cur)cur=d.cur;if(d?.progSel)progSel=d.progSel;
+ render(false);
+ if(d?.form){const f=d.form;if(f.kind==='log')openLog(f.id,f.date);else if(f.kind==='day')openDay(f.date);else if(f.kind==='zones')openZones();(f.vals||[]).forEach(([id,val])=>{const e=document.getElementById(id);if(e)e.value=val});$('#f_rpe')?.dispatchEvent(new Event('input'))}
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+$('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());if(o.app!=='thomas-training')throw 0;
+  for(const[k,v]of Object.entries(o.logs||{}))if(!S.logs[k]||(v.saved||'')>(S.logs[k].saved||''))await save('trainingen',k,v);
+  for(const[k,v]of Object.entries(o.days||{}))if(!S.days[k])await save('dagen',k,v);
+  if(o.zones&&!S.zones)await saveZones(o.zones);
+  render(false);$('#logmsg').textContent='Back-up teruggezet.'}catch(err){$('#logmsg').textContent='Dit is geen geldige back-up.'}});
+if(STANDALONE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+initDb();
+}
+</script>
+</body>
+</html>
